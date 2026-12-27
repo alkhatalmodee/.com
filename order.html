@@ -17,7 +17,7 @@
       color-scheme: dark;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
 
     body {
@@ -346,12 +346,12 @@
 
     <a href="index.html" class="brand-mark">
       <div class="brand-texts">
-        <strong>الخط المضئ</strong>
+        <strong>الخط المضيء</strong>
         <span>طباعة وبرايل وتصميم — أونلاين</span>
       </div>
       <img
         src="logo.jpg"
-        alt="شعار الخط المضئ"
+        alt="شعار الخط المضيء"
         class="brand-logo-img"
         onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='لوجو صوره الملف.jpeg';}else{this.style.display='none';document.getElementById('navFallbackKm').style.display='grid';}"
       />
@@ -364,7 +364,7 @@
       <div class="hero-logo-wrap">
         <img
           src="logo.jpg"
-          alt="شعار الخط المضئ"
+          alt="شعار الخط المضيء"
           class="hero-logo-img"
           onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='لوجو صوره الملف.jpeg';}else{this.style.display='none';document.getElementById('heroFallbackKm').style.display='grid';}"
         />
@@ -480,7 +480,7 @@
       <div class="step-page" id="page4">
         <div class="confirm-card">
           <div class="confirm-badge" id="confirmBadge">جاهز للتأكيد</div>
-          <h2 style="margin:0 0 4px; color:#fff;">تأكيد طلب الخط المضئ</h2>
+          <h2 style="margin:0 0 4px; color:#fff;">تأكيد طلب الخط المضيء</h2>
           <div class="confirm-code" id="confirmOrderCode">KM84201</div>
           <div class="confirm-summary" id="confirmSummaryBox"></div>
           <div class="confirm-alert" role="alert">يرجى الضغط على زر التأكيد لكي يتم تسجيل الطلب</div>
@@ -520,14 +520,12 @@
 
     <footer style="text-align: center; padding: 22px 16px; margin-top: 32px; border-top: 1px solid rgba(234, 179, 8, 0.25); background: linear-gradient(180deg, rgba(26, 25, 27, 0.96), rgba(16, 15, 16, 0.99)); border-radius: 18px;">
       <p style="font-size: 13.5px; color: #f4f4f5; margin: 0 0 8px; font-weight: 600;">
-        الخط المضئ | Al-Khat Al-Modee © جميع الحقوق محفوظه
+        الخط المضيء | Al-Khat Al-Modee © جميع الحقوق محفوظه
       </p>
       <p style="font-size: 13.5px; color: #a1a1aa; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
         <span>&lt; Developed By&gt;</span>
-        <a href="https://wa.me/201044010852" target="_blank" rel="noopener noreferrer"
-           style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(234, 179, 8, 0.14); color: #facc15; font-weight: 700; text-decoration: none; border: 1px solid rgba(234, 179, 8, 0.35); transition: all 0.2s ease;"
-           onmouseover="this.style.backgroundColor='#eab308'; this.style.color='#100f10'; this.style.transform='translateY(-1px)';"
-           onmouseout="this.style.backgroundColor='rgba(234, 179, 8, 0.14)'; this.style.color='#facc15'; this.style.transform='translateY(0)';">
+        <a href="https://wa.me/201127032352" target="_blank" rel="noopener noreferrer"
+           style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(234, 179, 8, 0.14); color: #facc15; font-weight: 700; text-decoration: none; border: 1px solid rgba(234, 179, 8, 0.35);">
           <span>💬</span>
           <span>Al-Khat Al-Modee</span>
         </a>
@@ -538,14 +536,8 @@
 
   <script>
     (function () {
-      // ضع بيانات مشروع Supabase هنا (anon public key فقط)
-      const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
-      const SUPABASE_ANON_KEY = "YOUR-SUPABASE-ANON-KEY";
-      const CLOUD_ENABLED =
-        !SUPABASE_URL.includes("YOUR-PROJECT-REF") &&
-        !SUPABASE_ANON_KEY.includes("YOUR-SUPABASE-ANON-KEY");
-
-      const WHATSAPP_NUMBER = "201044010852";
+      const CLOUD_URL = "https://api.npoint.io/5d384f067a8054856ee7";
+      const WHATSAPP_NUMBER = "201127032352";
       const ORDER_PREFIX = "KM8420";
       const COUNTER_KEY = "alkhat_order_seq_8420";
       const HISTORY_KEY = "alkhat_orders_history_8420";
@@ -602,29 +594,27 @@
         localStorage.setItem(COUNTER_KEY, String(Math.max(getLocalLastSeq(), Number(entry.seq || 0))));
       }
 
-      async function sbFetch(path, options = {}) {
-        const headers = Object.assign(
-          {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: "Bearer " + SUPABASE_ANON_KEY,
-            "Content-Type": "application/json"
-          },
-          options.headers || {}
-        );
-        const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, Object.assign({}, options, { headers }));
-        if (!res.ok) {
-          const txt = await res.text();
-          throw new Error(txt || ("HTTP " + res.status));
-        }
-        if (res.status === 204) return null;
-        return res.json();
+      function normalizeCloudState(raw) {
+        const src = raw && typeof raw === "object" ? raw : {};
+        return {
+          orders: Array.isArray(src.orders) ? src.orders : [],
+          users: Array.isArray(src.users) ? src.users : [],
+          visitors: Array.isArray(src.visitors) ? src.visitors : [],
+          logins: Array.isArray(src.logins) ? src.logins : []
+        };
+      }
+
+      async function loadCloudState() {
+        const res = await fetch(CLOUD_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        return normalizeCloudState(data);
       }
 
       async function getCloudLastSeq() {
-        if (!CLOUD_ENABLED) return getLocalLastSeq();
         try {
-          const rows = await sbFetch("orders?select=seq&order=seq.desc&limit=1");
-          const cloudMax = rows && rows[0] ? Number(rows[0].seq || 0) : 0;
+          const state = await loadCloudState();
+          const cloudMax = state.orders.reduce((max, o) => Math.max(max, Number(o.seq || 0)), 0);
           return Math.max(cloudMax, getLocalLastSeq());
         } catch (_) {
           return getLocalLastSeq();
@@ -633,29 +623,43 @@
 
       async function saveOrderCloud(entry) {
         saveLocalHistory(entry);
-        if (!CLOUD_ENABLED) return { synced: false, reason: "missing_config" };
         try {
-          await sbFetch("orders?on_conflict=code", {
+          const state = await loadCloudState();
+          const idx = state.orders.findIndex((o) => o.code === entry.code);
+          const cloudOrder = {
+            seq: entry.seq,
+            code: entry.code,
+            customer_name: entry.name,
+            name: entry.name,
+            phone1: entry.phone1,
+            phone2: entry.phone2,
+            delivery_type: entry.delivery,
+            delivery: entry.delivery,
+            shipping_address: entry.address || "",
+            address: entry.address || "",
+            service_type: entry.service,
+            service: entry.service,
+            language_spec: entry.lang,
+            lang: entry.lang,
+            quantity: Number(entry.qty || 1),
+            qty: Number(entry.qty || 1),
+            notes: entry.notes || "",
+            status: entry.status,
+            created_at: new Date().toISOString(),
+            time: entry.time
+          };
+          if (idx >= 0) state.orders[idx] = cloudOrder;
+          else state.orders.unshift(cloudOrder);
+
+          const res = await fetch(CLOUD_URL, {
             method: "POST",
-            headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-            body: JSON.stringify({
-              seq: entry.seq,
-              code: entry.code,
-              customer_name: entry.name,
-              phone1: entry.phone1,
-              phone2: entry.phone2,
-              delivery_type: entry.delivery,
-              shipping_address: entry.address || "",
-              service_type: entry.service,
-              language_spec: entry.lang,
-              quantity: Number(entry.qty || 1),
-              notes: entry.notes || "",
-              status: entry.status
-            })
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state)
           });
+          if (!res.ok) throw new Error("HTTP " + res.status);
           return { synced: true };
         } catch (err) {
-          return { synced: false, reason: err.message };
+          return { synced: false, reason: err.message || "CLOUD_ERROR" };
         }
       }
 
@@ -664,63 +668,46 @@
         const codeQuery = raw.toUpperCase();
         const digitsQuery = normalizeDigits(raw);
 
-        const localMatches = () => {
-          const list = loadLocalHistory();
-          return list.filter((item) => {
-            const code = String(item.code || "").toUpperCase();
-            const p1 = normalizeDigits(item.phone1);
-            const p2 = normalizeDigits(item.phone2);
-            return (
-              (codeQuery && code.includes(codeQuery)) ||
-              (digitsQuery && (p1.includes(digitsQuery) || (p2 && p2.includes(digitsQuery))))
-            );
-          });
-        };
+        const matchList = (list) => list.filter((item) => {
+          const code = String(item.code || "").toUpperCase();
+          const p1 = normalizeDigits(item.phone1);
+          const p2 = normalizeDigits(item.phone2);
+          return (
+            (codeQuery && code.includes(codeQuery)) ||
+            (digitsQuery && (p1.includes(digitsQuery) || (p2 && p2.includes(digitsQuery))))
+          );
+        });
 
-        if (!CLOUD_ENABLED) {
-          return { rows: localMatches(), source: "local", cloudError: "SUPABASE_NOT_CONFIGURED" };
-        }
+        const localMatches = matchList(loadLocalHistory());
 
         try {
-          const requests = [];
-          if (codeQuery) {
-            requests.push(sbFetch("orders?code=eq." + encodeURIComponent(codeQuery) + "&order=seq.asc"));
-            requests.push(sbFetch("orders?code=ilike.*" + encodeURIComponent(codeQuery) + "*&order=seq.asc"));
-          }
-          if (digitsQuery) {
-            requests.push(sbFetch("orders?phone1=eq." + encodeURIComponent(digitsQuery) + "&order=seq.asc"));
-            requests.push(sbFetch("orders?phone1=ilike.*" + encodeURIComponent(digitsQuery) + "*&order=seq.asc"));
-            requests.push(sbFetch("orders?phone2=ilike.*" + encodeURIComponent(digitsQuery) + "*&order=seq.asc"));
-          }
-
-          const results = await Promise.all(requests);
+          const state = await loadCloudState();
+          const cloudNormalized = state.orders.map((r) => ({
+            seq: r.seq,
+            code: r.code,
+            name: r.customer_name || r.name || "",
+            phone1: r.phone1 || "",
+            phone2: r.phone2 || "",
+            delivery: r.delivery_type || r.delivery || "",
+            address: r.shipping_address || r.address || "",
+            service: r.service_type || r.service || "",
+            lang: r.language_spec || r.lang || "عربي",
+            qty: r.quantity || r.qty || 1,
+            notes: r.notes || "",
+            status: r.status || "تم التأكيد",
+            time: r.time || (r.created_at
+              ? new Date(r.created_at).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+              : "")
+          }));
+          const cloudMatches = matchList(cloudNormalized);
           const mapByCode = new Map();
-
-          results.flat().forEach((r) => {
-            if (!r || !r.code) return;
-            mapByCode.set(r.code, {
-              seq: r.seq,
-              code: r.code,
-              name: r.customer_name,
-              phone1: r.phone1,
-              phone2: r.phone2,
-              delivery: r.delivery_type,
-              address: r.shipping_address,
-              service: r.service_type,
-              lang: r.language_spec,
-              qty: r.quantity,
-              notes: r.notes,
-              status: r.status,
-              time: r.created_at
-                ? new Date(r.created_at).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit" })
-                : ""
-            });
+          [...localMatches, ...cloudMatches].forEach((item) => {
+            if (item && item.code) mapByCode.set(item.code, item);
           });
-
           const rows = Array.from(mapByCode.values()).sort((a, b) => Number(a.seq || 0) - Number(b.seq || 0));
-          return { rows: rows.length ? rows : localMatches(), source: rows.length ? "cloud" : "local" };
+          return { rows, source: cloudMatches.length ? "cloud" : "local" };
         } catch (err) {
-          return { rows: localMatches(), source: "local", cloudError: err.message || "CLOUD_ERROR" };
+          return { rows: localMatches, source: "local", cloudError: err.message || "CLOUD_ERROR" };
         }
       }
 
@@ -750,12 +737,7 @@
         const matches = res.rows || [];
 
         if (!matches.length) {
-          const note = res.cloudError === "SUPABASE_NOT_CONFIGURED"
-            ? " (ملاحظة: الربط السحابي غير مفعّل بعد، والبحث يتم في هذا الجهاز فقط)"
-            : res.cloudError
-              ? " (تنبيه السحابة: " + res.cloudError + ")"
-              : "";
-
+          const note = res.cloudError ? " (تنبيه السحابة: " + res.cloudError + ")" : "";
           trackResult.innerHTML =
             '<div style="padding:12px 14px; border-radius:12px; background:var(--bg-input); border:1px solid var(--line); color:#fca5a5;">' +
             'لم يتم العثور على أوردر مطابق لـ <span class="code-ltr">' + raw + '</span>.' + note +
@@ -869,7 +851,7 @@
 
         return {
           code: currentOrderCode,
-          name: document.getElementById("customerName").value.trim() || "عميل الخط المضئ",
+          name: document.getElementById("customerName").value.trim() || "عميل الخط المضيء",
           phone1: document.getElementById("customerPhone1").value.trim() || "غير مسجل",
           phone2: document.getElementById("customerPhone2").value.trim() || "-",
           delivery: deliverySelect.value,
@@ -942,7 +924,7 @@
 
         ctx.fillStyle = "#cbd5e1";
         ctx.font = "15px Tahoma, Arial";
-        ctx.fillText("الخط المضئ • طباعة وبرايل وتصميم أونلاين", canvas.width - 36, 84);
+        ctx.fillText("الخط المضيء • طباعة وبرايل وتصميم أونلاين", canvas.width - 36, 84);
         ctx.restore();
 
         const padX = 24;
@@ -1028,7 +1010,7 @@
 
       function buildWhatsappMessage(d) {
         return [
-          "تأكيد أوردر — الخط المضئ",
+          "تأكيد أوردر — الخط المضيء",
           "كود الطلب: " + d.code,
           "الاسم: " + d.name,
           "رقم التليفون: " + d.phone1,
@@ -1183,7 +1165,7 @@
           document.getElementById("confirmBadge").textContent = "تم تأكيد الطلب";
           document.getElementById("confirmStatus").textContent = cloudRes.synced
             ? "تم تسجيل الأوردر (" + d.code + ") سحابيًا وتنزيل الإيصال PNG وإرسال نسخة واتساب."
-            : "تم حفظ الأوردر (" + d.code + ") محليًا وتنزيل الإيصال PNG (أضف بيانات Supabase لتفعيل المزامنة السحابية).";
+            : "تم حفظ الأوردر (" + d.code + ") محليًا وتنزيل الإيصال PNG (تعذر الاتصال بالسحابة مؤقتًا: " + cloudRes.reason + ").";
         } finally {
           btn.disabled = false;
         }
