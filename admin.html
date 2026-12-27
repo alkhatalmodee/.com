@@ -197,31 +197,22 @@
 
     .stat-card:nth-child(1)  { border-top-color: #eab308; background: linear-gradient(180deg, rgba(234, 179, 8, 0.14), var(--card) 55%); }
     .stat-card:nth-child(1) .s-val  { color: #facc15; }
-
     .stat-card:nth-child(2)  { border-top-color: #38bdf8; background: linear-gradient(180deg, rgba(56, 189, 248, 0.14), var(--card) 55%); }
     .stat-card:nth-child(2) .s-val  { color: #7dd3fc; }
-
     .stat-card:nth-child(3)  { border-top-color: #fb923c; background: linear-gradient(180deg, rgba(251, 146, 60, 0.14), var(--card) 55%); }
     .stat-card:nth-child(3) .s-val  { color: #fdba74; }
-
     .stat-card:nth-child(4)  { border-top-color: #c084fc; background: linear-gradient(180deg, rgba(192, 132, 252, 0.14), var(--card) 55%); }
     .stat-card:nth-child(4) .s-val  { color: #e9d5ff; }
-
     .stat-card:nth-child(5)  { border-top-color: #4ade80; background: linear-gradient(180deg, rgba(74, 222, 128, 0.14), var(--card) 55%); }
     .stat-card:nth-child(5) .s-val  { color: #86efac; }
-
     .stat-card:nth-child(6)  { border-top-color: #f472b6; background: linear-gradient(180deg, rgba(244, 114, 182, 0.14), var(--card) 55%); }
     .stat-card:nth-child(6) .s-val  { color: #f9a8d4; }
-
     .stat-card:nth-child(7)  { border-top-color: #2dd4bf; background: linear-gradient(180deg, rgba(45, 212, 191, 0.14), var(--card) 55%); }
     .stat-card:nth-child(7) .s-val  { color: #5eead4; }
-
     .stat-card:nth-child(8)  { border-top-color: #818cf8; background: linear-gradient(180deg, rgba(129, 140, 248, 0.14), var(--card) 55%); }
     .stat-card:nth-child(8) .s-val  { color: #a5b4fc; }
-
     .stat-card:nth-child(9)  { border-top-color: #a3e635; background: linear-gradient(180deg, rgba(163, 230, 53, 0.14), var(--card) 55%); }
     .stat-card:nth-child(9) .s-val  { color: #bef264; }
-
     .stat-card:nth-child(10) { border-top-color: #f87171; background: linear-gradient(180deg, rgba(248, 113, 113, 0.14), var(--card) 55%); }
     .stat-card:nth-child(10) .s-val { color: #fca5a5; }
 
@@ -261,46 +252,26 @@
       color: var(--ink);
     }
 
-    .share-box {
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 11px;
+    .share-box, .receipt-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 13px;
       background: var(--input);
-      border: 1px solid rgba(234, 179, 8, 0.3);
+      border: 1px dashed var(--gold);
       display: none;
       font-size: 13px;
       line-height: 1.8;
     }
 
-    .receipt-box {
-      margin-top: 12px;
-      padding: 16px;
-      border-radius: 13px;
-      background: var(--input);
-      border: 2px dashed var(--gold);
-      display: none;
-      font-size: 13.5px;
-      line-height: 1.9;
-    }
-
-    .receipt-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-    }
-
-    .track-url-text {
-      display: inline-block;
-      max-width: 100%;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-      direction: ltr;
-      text-align: left;
-      font-size: 12px;
-      color: var(--muted);
+    #adminReceiptCanvas {
+      width: 100%;
+      max-width: 920px;
+      height: auto;
+      display: block;
+      margin: 0 auto 10px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
     }
 
     .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -364,7 +335,7 @@
 
     .stage-chip.custom { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.45); }
 
-    .stage-box { display: flex; flex-direction: column; gap: 6px; min-width: 185px; }
+    .stage-box { display: flex; flex-direction: column; gap: 6px; min-width: 210px; }
     .stage-box select, .stage-box input {
       padding: 6px 8px;
       border: 1px solid var(--line);
@@ -458,12 +429,12 @@
 
     <a href="index.html" class="brand-mark">
       <div class="brand-texts">
-        <strong>الخط المضئ</strong>
+        <strong>الخط المضيء</strong>
         <span>لوحة التحكم — أونلاين</span>
       </div>
       <img
         src="logo.jpg"
-        alt="شعار الخط المضئ"
+        alt="شعار الخط المضيء"
         class="brand-logo-img"
         onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='لوجو صوره الملف.jpeg';}else{this.style.display='none';document.getElementById('navFallbackKm').style.display='grid';}"
       />
@@ -500,7 +471,7 @@
   <main class="page-wrap">
     <section class="head-panel">
       <div>
-        <h1>لوحة تحكم الأدمن — الخط المضئ</h1>
+        <h1>لوحة تحكم الأدمن — الخط المضيء</h1>
         <p id="syncStatusText">جاري تحميل البيانات وتثبيت الحالة...</p>
       </div>
       <div class="actions-row">
@@ -538,12 +509,19 @@
             <option value="خدمات كمبيوتر">خدمات كمبيوتر</option>
           </select>
           <input type="number" id="aoQty" min="1" value="1" required />
+          <input type="text" id="aoCustomStage" placeholder="حالة الطلب (اكتب حالة مخصصة أو اتركها)" />
           <input type="text" id="aoNotes" placeholder="ملاحظات" />
         </div>
-        <button type="submit" class="btn btn-purple">إنشاء أوردر</button>
+        <button type="submit" class="btn btn-purple">إنشاء أوردر + إيصال + إرسال واتساب</button>
       </form>
       <div class="share-box" id="adminOrderShareBox"></div>
-      <div class="receipt-box" id="adminOrderReceiptBox"></div>
+      <div class="receipt-box" id="adminOrderReceiptBox">
+        <canvas id="adminReceiptCanvas" width="920" height="540"></canvas>
+        <div class="actions-row" style="justify-content:center;">
+          <button type="button" class="btn btn-gold btn-sm" id="downloadAdminReceiptBtn">تحميل الإيصال PNG</button>
+          <a href="#" id="adminWaDirectLink" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm">إرسال على واتساب (01044010852)</a>
+        </div>
+      </div>
       <div class="table-scroll" style="margin-top:12px;">
         <table>
           <thead><tr><th>الكود</th><th>المستلم</th><th>المنتج</th><th>الخدمة / الكمية</th><th>الحالة</th><th>إجراءات</th></tr></thead>
@@ -625,7 +603,7 @@
 
     <footer style="text-align: center; padding: 22px 16px; margin-top: 12px; border-top: 1px solid rgba(234, 179, 8, 0.25); background: linear-gradient(180deg, rgba(26, 25, 27, 0.96), rgba(16, 15, 16, 0.99)); border-radius: 18px;">
       <p style="font-size: 13.5px; color: #f4f4f5; margin: 0 0 8px; font-weight: 600;">
-        الخط المضئ | Al-Khat Al-Modee © جميع الحقوق محفوظه
+        الخط المضيء | Al-Khat Al-Modee © جميع الحقوق محفوظه
       </p>
       <p style="font-size: 13.5px; color: #a1a1aa; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
         <span>&lt; Developed By&gt;</span>
@@ -642,16 +620,20 @@
   <script>
     (function () {
       const NPOINT_URL = "https://api.npoint.io/5d384f067a8054856ee7";
+      const ADMIN_WHATSAPP = "201044010852";
       const ORDERS_KEY = "alkhatOrders";
       const DELETED_KEY = "alkhatDeletedOrders";
       const ADMIN_ORDERS_KEY = "alkhatAdminOnlyOrders";
       const USERS_KEY = "alkhatUsers";
       const LOGINS_KEY = "alkhatLoginLogs";
       const VISITORS_KEY = "alkhatVisitorLogs";
+      const ORDER_HISTORY_KEY = "alkhat_orders_history_8420";
       const SESSION_KEY = "alkhatAdminVerifiedSession";
+      const VISIT_DEDUP_KEY = "alkhatAdminVisitRecordedAt";
       const STAGES = ["تم استلام الطلب", "قيد التجهيز", "خرج للتوصيل", "تم التوصيل"];
 
       let visitorMode = "DAY";
+      let lastReceiptOrder = null;
       let state = { orders: [], deletedOrders: [], adminOrders: [], users: [], loginLogs: [], visitorLogs: [] };
 
       const gateOverlay = document.getElementById("gateOverlay");
@@ -665,12 +647,260 @@
       const searchInput = document.getElementById("searchInput");
       const stageFilter = document.getElementById("stageFilter");
       const alertBox = document.getElementById("alertBox");
+      const receiptBox = document.getElementById("adminOrderReceiptBox");
+      const shareBox = document.getElementById("adminOrderShareBox");
+      const adminWaDirectLink = document.getElementById("adminWaDirectLink");
 
       function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
       function readArr(k) { try { const d = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
       function writeArr(k, v) { try { localStorage.setItem(k, JSON.stringify(v || [])); } catch (e) {} }
       function todayIso() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date()); }
       if (visitorDatePicker && !visitorDatePicker.value) visitorDatePicker.value = todayIso();
+
+      function detectDevice() {
+        const ua = navigator.userAgent || "";
+        if (/tablet|ipad/i.test(ua)) return "تابلت";
+        if (/mobile|android|iphone/i.test(ua)) return "موبايل";
+        return "كمبيوتر";
+      }
+
+      function detectGeo() {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz.includes("Cairo")) return { country: "مصر", city: "الجيزة / القاهرة" };
+        return { country: tz || "غير محدد", city: "-" };
+      }
+
+      function normalizeVisitor(v) {
+        const dateKey = v.visitedAtDateKey || v.dateKey || todayIso();
+        return {
+          id: v.id || (dateKey + "_" + (v.visitedAt || v.time || "")),
+          visitedAt: v.visitedAt || v.time || new Date().toLocaleString("ar-EG"),
+          visitedAtDateKey: dateKey,
+          page: v.page || "admin.html",
+          device: v.device || "غير محدد",
+          country: v.country || "-",
+          city: v.city || "-"
+        };
+      }
+
+      function normalizeLogin(l) {
+        return {
+          id: l.id || ((l.loggedAt || l.time || "") + "_" + (l.name || l.phone || "admin")),
+          loggedAt: l.loggedAt || l.time || new Date().toLocaleString("ar-EG"),
+          name: l.name || l.user || "admin",
+          phone: l.phone || "",
+          device: l.device || "غير محدد"
+        };
+      }
+
+      function mergeByKey(listA, listB, normalizer) {
+        const map = new Map();
+        [...(listA || []), ...(listB || [])].forEach(raw => {
+          if (!raw) return;
+          const item = normalizer(raw);
+          if (!item.id) return;
+          map.set(item.id, item);
+        });
+        return Array.from(map.values());
+      }
+
+      function recordAdminVisitLocal() {
+        const now = Date.now();
+        const prev = Number(sessionStorage.getItem(VISIT_DEDUP_KEY) || "0");
+        if (now - prev < 15000) return false;
+        sessionStorage.setItem(VISIT_DEDUP_KEY, String(now));
+        const geo = detectGeo();
+        const visit = normalizeVisitor({
+          id: "v_" + now + "_" + Math.random().toString(36).slice(2, 6),
+          visitedAt: new Date().toLocaleString("ar-EG"),
+          visitedAtDateKey: todayIso(),
+          page: "admin.html",
+          device: detectDevice(),
+          country: geo.country,
+          city: geo.city
+        });
+        state.visitorLogs = mergeByKey([visit], state.visitorLogs, normalizeVisitor);
+        writeArr(VISITORS_KEY, state.visitorLogs);
+        return true;
+      }
+
+      function recordAdminLoginLocal(username) {
+        const login = normalizeLogin({
+          id: "l_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          loggedAt: new Date().toLocaleString("ar-EG"),
+          name: username || "admin",
+          device: detectDevice()
+        });
+        state.loginLogs = mergeByKey([login], state.loginLogs, normalizeLogin);
+        writeArr(LOGINS_KEY, state.loginLogs);
+      }
+
+      function stageIndexFromStatus(statusText) {
+        const s = String(statusText || "").trim();
+        const i = STAGES.indexOf(s);
+        if (i >= 0) return i;
+        if (s.includes("تجهيز")) return 1;
+        if (s.includes("خرج")) return 2;
+        if (s.includes("تم التوصيل")) return 3;
+        return 0;
+      }
+
+      function normalizeOrderItem(o) {
+        const id = String(o.id || o.code || "");
+        const statusText = o.status || "";
+        const customStage = o.customStage || (statusText && !STAGES.includes(statusText) && !statusText.startsWith("تم التأكيد") ? statusText : "");
+        const stageIndex = Number.isFinite(Number(o.stageIndex)) ? Number(o.stageIndex) : stageIndexFromStatus(statusText);
+        return {
+          id,
+          code: id,
+          seq: Number(o.seq || 0),
+          customerName: o.customerName || o.customer_name || o.name || "-",
+          phone: o.phone || o.phone1 || "-",
+          phone2: o.phone2 || "",
+          delivery: o.delivery || o.delivery_type || "",
+          address: o.address || o.shipping_address || "",
+          service: o.service || o.service_type || "-",
+          lang: o.lang || o.language_spec || "عربي",
+          qty: Number(o.qty || o.quantity || 1),
+          notes: o.notes || "-",
+          stageIndex,
+          customStage,
+          status: customStage || STAGES[stageIndex] || STAGES[0],
+          time: o.time || ""
+        };
+      }
+
+      function mergeById(listA, listB) {
+        const map = new Map();
+        [...(listA || []), ...(listB || [])].forEach(raw => {
+          if (!raw) return;
+          const item = normalizeOrderItem(raw);
+          if (!item.id) return;
+          const prev = map.get(item.id);
+          map.set(item.id, prev ? Object.assign({}, prev, item) : item);
+        });
+        return Array.from(map.values());
+      }
+
+      function buildAdminWhatsappUrl(o) {
+        const statusLabel = o.customStage || o.stage || STAGES[Number(o.stageIndex || 0)] || STAGES[0];
+        const msg = [
+          "إيصال أوردر أدمن — الخط المضيء",
+          "الكود: " + o.id,
+          "المستلم: " + o.recipientName,
+          "رقم المستلم: " + o.recipientPhone,
+          "المنتج: " + o.productName,
+          "الخدمة: " + o.service + " × " + o.qty,
+          "الحالة: " + statusLabel,
+          ...(o.notes ? ["ملاحظات: " + o.notes] : [])
+        ].join("\n");
+        return "https://wa.me/" + ADMIN_WHATSAPP + "?text=" + encodeURIComponent(msg);
+      }
+
+      function drawAdminReceipt(o) {
+        lastReceiptOrder = o;
+        const canvas = document.getElementById("adminReceiptCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const statusLabel = o.customStage || o.stage || STAGES[Number(o.stageIndex || 0)] || STAGES[0];
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = "#081420";
+        ctx.fillRect(0, 0, w, 92);
+        ctx.fillStyle = "#eab308";
+        ctx.fillRect(0, 92, w, 4);
+
+        ctx.save();
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#facc15";
+        ctx.font = "bold 30px Tahoma, Arial";
+        ctx.fillText("إيصال أوردر أدمن — الخط المضيء", w - 32, 52);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "15px Tahoma, Arial";
+        ctx.fillText("الكود: " + o.id + " • " + (o.createdAt || ""), w - 32, 79);
+        ctx.restore();
+
+        ctx.strokeStyle = "#0f766e";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(22, 112, w - 44, h - 134);
+
+        const rows = [
+          ["المستلم:", o.recipientName || "-"],
+          ["رقم المستلم:", o.recipientPhone || "-"],
+          ["المنتج:", o.productName || "-"],
+          ["الخدمة / الكمية:", (o.service || "-") + " × " + (o.qty || 1)],
+          ["الحالة:", statusLabel],
+          ["ملاحظات:", o.notes || "لا توجد"]
+        ];
+
+        let y = 166;
+        rows.forEach(([label, val], idx) => {
+          if (idx % 2 === 0) {
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(42, y - 30, w - 84, 44);
+          }
+          ctx.save();
+          ctx.direction = "rtl";
+          ctx.textAlign = "right";
+          ctx.font = "bold 22px Tahoma, Arial";
+          ctx.fillStyle = "#081420";
+          ctx.fillText(label, w - 56, y);
+          const lw = ctx.measureText(label).width;
+          ctx.font = "22px Tahoma, Arial";
+          ctx.fillStyle = label === "الحالة:" ? "#0f766e" : "#334155";
+          ctx.fillText(String(val), w - 68 - lw, y);
+          ctx.restore();
+          y += 56;
+        });
+
+        receiptBox.style.display = "block";
+        const waUrl = buildAdminWhatsappUrl(o);
+        if (adminWaDirectLink) adminWaDirectLink.href = waUrl;
+        if (shareBox) {
+          shareBox.style.display = "block";
+          shareBox.innerHTML = "تم إصدار الإيصال للكود <strong>" + esc(o.id) + "</strong> وتجهيز إرساله تلقائيًا إلى واتساب <strong>01044010852</strong>.";
+        }
+      }
+
+      function downloadAdminReceiptPng(autoOpenWa) {
+        if (!lastReceiptOrder) return;
+        const canvas = document.getElementById("adminReceiptCanvas");
+        const filename = "admin-receipt-" + lastReceiptOrder.id + ".png";
+        const trigger = (url) => {
+          const a = document.createElement("a");
+          a.download = filename;
+          a.href = url;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        };
+        try {
+          if (canvas.toBlob) {
+            canvas.toBlob((blob) => {
+              if (!blob) return;
+              const u = URL.createObjectURL(blob);
+              trigger(u);
+              setTimeout(() => URL.revokeObjectURL(u), 2000);
+            }, "image/png");
+          } else {
+            trigger(canvas.toDataURL("image/png"));
+          }
+        } catch (_) {}
+
+        if (autoOpenWa) {
+          const waUrl = buildAdminWhatsappUrl(lastReceiptOrder);
+          const win = window.open(waUrl, "_blank", "noopener,noreferrer");
+          if (!win && adminWaDirectLink) adminWaDirectLink.href = waUrl;
+        }
+      }
+
+      document.getElementById("downloadAdminReceiptBtn")?.addEventListener("click", () => downloadAdminReceiptPng(false));
 
       toggleGateEye?.addEventListener("click", () => {
         const show = gatePassword.type === "password";
@@ -700,19 +930,71 @@
         }
       }
 
-      gateForm?.addEventListener("submit", (e) => {
+      gateForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const u = (document.getElementById("gateUser")?.value || "").trim().toLowerCase();
         const p = (gatePassword?.value || "").trim();
         if (u === "admin" && p === "1234") {
           setGate(true);
-          loadAndRender();
+          recordAdminLoginLocal(u);
+          renderAll();
+          await pushCloudState();
+          await loadAndRender();
         } else {
           gateError.style.display = "block";
         }
       });
 
       document.getElementById("lockBtn")?.addEventListener("click", () => setGate(false));
+
+      async function pushCloudState() {
+        writeArr(ORDERS_KEY, state.orders);
+        writeArr(DELETED_KEY, state.deletedOrders);
+        writeArr(ADMIN_ORDERS_KEY, state.adminOrders);
+        writeArr(USERS_KEY, state.users);
+        writeArr(LOGINS_KEY, state.loginLogs);
+        writeArr(VISITORS_KEY, state.visitorLogs);
+
+        const payload = {
+          orders: state.orders.map(o => ({
+            id: o.id,
+            code: o.id,
+            seq: o.seq || 0,
+            customer_name: o.customerName,
+            phone1: o.phone,
+            phone2: o.phone2 || "",
+            delivery_type: o.delivery || "",
+            shipping_address: o.address || "",
+            service_type: o.service,
+            language_spec: o.lang || "عربي",
+            quantity: o.qty || 1,
+            notes: o.notes || "",
+            stageIndex: Number(o.stageIndex || 0),
+            customStage: o.customStage || "",
+            status: o.customStage || STAGES[Number(o.stageIndex || 0)] || STAGES[0],
+            time: o.time || ""
+          })),
+          deletedOrders: state.deletedOrders,
+          adminOrders: state.adminOrders,
+          users: state.users,
+          loginLogs: state.loginLogs,
+          visitorLogs: state.visitorLogs,
+          visitors: state.visitorLogs,
+          logins: state.loginLogs
+        };
+
+        try {
+          const res = await fetch(NPOINT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          document.getElementById("syncStatusText").textContent = "متصل بالسحابة ومزامنة فورية — آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+        } catch (e) {
+          document.getElementById("syncStatusText").textContent = "حفظ محلي (تعذر رفع السحابة: " + e.message + ")";
+        }
+      }
 
       function renderCards() {
         const t = todayIso();
@@ -731,16 +1013,72 @@
       function renderAdminOrders() {
         const tb = document.getElementById("adminOrdersBody");
         if (!tb) return;
-        tb.innerHTML = state.adminOrders.length ? state.adminOrders.map(o =>
-          "<tr><td><span class='code-badge'>" + esc(o.id) + "</span></td><td>" + esc(o.recipientName) + "<br><small>" + esc(o.recipientPhone) + "</small></td><td>" + esc(o.productName) + "</td><td>" + esc(o.service + " × " + o.qty) + "</td><td><span class='stage-chip'>" + esc(o.stage || STAGES[0]) + "</span></td><td><button class='btn btn-red btn-sm' data-del-ao='" + esc(o.id) + "'>حذف</button></td></tr>"
-        ).join("") : "<tr><td colspan='6' class='empty-cell'>لا توجد أوردرات خاصة.</td></tr>";
+        tb.innerHTML = state.adminOrders.length ? state.adminOrders.map(o => {
+          const idx = Number(o.stageIndex || 0);
+          const statusLabel = o.customStage || o.stage || STAGES[idx] || STAGES[0];
+          const opts = STAGES.map((st, i) => "<option value='" + i + "'" + (!o.customStage && idx === i ? " selected" : "") + ">" + st + "</option>").join("");
+          return "<tr>" +
+            "<td><span class='code-badge'>" + esc(o.id) + "</span></td>" +
+            "<td>" + esc(o.recipientName) + "<br><small>" + esc(o.recipientPhone) + "</small></td>" +
+            "<td>" + esc(o.productName) + "</td>" +
+            "<td>" + esc(o.service + " × " + o.qty) + "</td>" +
+            "<td><span class='stage-chip " + (o.customStage ? "custom" : "") + "'>" + esc(statusLabel) + "</span></td>" +
+            "<td><div class='stage-box'>" +
+              "<select data-ao-stage='" + esc(o.id) + "'>" + opts + "</select>" +
+              "<input type='text' placeholder='اكتب حالة الطلب...' value='" + esc(o.customStage || "") + "' data-ao-custom='" + esc(o.id) + "' />" +
+              "<div class='actions-row'>" +
+                "<button class='btn btn-gold btn-sm' data-ao-save='" + esc(o.id) + "'>حفظ الحالة</button>" +
+                "<button class='btn btn-green btn-sm' data-ao-receipt='" + esc(o.id) + "'>إيصال + واتساب</button>" +
+                "<button class='btn btn-red btn-sm' data-del-ao='" + esc(o.id) + "'>حذف</button>" +
+              "</div>" +
+            "</div></td>" +
+            "</tr>";
+        }).join("") : "<tr><td colspan='6' class='empty-cell'>لا توجد أوردرات خاصة.</td></tr>";
+
+        tb.querySelectorAll("[data-ao-stage]").forEach(sel => {
+          sel.onchange = async () => {
+            const id = sel.getAttribute("data-ao-stage");
+            const idx = Number(sel.value || 0);
+            state.adminOrders = state.adminOrders.map(o => o.id === id ? Object.assign({}, o, { stageIndex: idx, customStage: "", stage: STAGES[idx] }) : o);
+            renderAll();
+            await pushCloudState();
+            showAlert("تم تحديث حالة الأوردر الخاص.", true);
+          };
+        });
+
+        tb.querySelectorAll("[data-ao-save]").forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.getAttribute("data-ao-save");
+            const inp = tb.querySelector("[data-ao-custom='" + id + "']");
+            const customVal = (inp?.value || "").trim();
+            state.adminOrders = state.adminOrders.map(o => {
+              if (o.id !== id) return o;
+              const idx = Number(o.stageIndex || 0);
+              return Object.assign({}, o, { customStage: customVal, stage: customVal || STAGES[idx] });
+            });
+            renderAll();
+            await pushCloudState();
+            showAlert("تم حفظ حالة الأوردر الخاص.", true);
+          };
+        });
+
+        tb.querySelectorAll("[data-ao-receipt]").forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.getAttribute("data-ao-receipt");
+            const found = state.adminOrders.find(o => o.id === id);
+            if (!found) return;
+            drawAdminReceipt(found);
+            downloadAdminReceiptPng(true);
+            receiptBox.scrollIntoView({ behavior: "smooth" });
+          };
+        });
 
         tb.querySelectorAll("[data-del-ao]").forEach(btn => {
-          btn.onclick = () => {
+          btn.onclick = async () => {
             const id = btn.getAttribute("data-del-ao");
             state.adminOrders = state.adminOrders.filter(o => o.id !== id);
-            writeArr(ADMIN_ORDERS_KEY, state.adminOrders);
             renderAll();
+            await pushCloudState();
           };
         });
       }
@@ -755,24 +1093,67 @@
           if (f === "CUSTOM" && !o.customStage) return false;
           if (f !== "ALL" && f !== "CUSTOM" && (o.customStage || idx !== Number(f))) return false;
           if (!q) return true;
-          return [o.id, o.customerName, o.phone, o.service].join(" ").toLowerCase().includes(q);
+          return [o.id, o.customerName, o.phone, o.service, o.notes].join(" ").toLowerCase().includes(q);
         });
+
         tb.innerHTML = list.length ? list.map(o => {
           const idx = Number(o.stageIndex || 0);
           const label = o.customStage || STAGES[idx] || STAGES[0];
-          return "<tr><td><span class='code-badge'>" + esc(o.id) + "</span></td><td>" + esc(o.customerName || "-") + "<br><small>" + esc(o.phone || "-") + "</small></td><td>" + esc(o.service || "-") + "</td><td>" + esc(o.notes || "-") + "</td><td><div class='stage-box'><span class='stage-chip " + (o.customStage ? "custom" : "") + "'>" + esc(label) + "</span><button class='btn btn-red btn-sm' data-trash='" + esc(o.id) + "'>نقل للسلة</button></div></td></tr>";
+          const opts = STAGES.map((st, i) => "<option value='" + i + "'" + (!o.customStage && idx === i ? " selected" : "") + ">" + st + "</option>").join("");
+          return "<tr>" +
+            "<td><span class='code-badge'>" + esc(o.id) + "</span></td>" +
+            "<td>" + esc(o.customerName || "-") + "<br><small>" + esc(o.phone || "-") + "</small></td>" +
+            "<td>" + esc(o.service || "-") + " <small>(" + esc(o.lang || "عربي") + " × " + esc(o.qty || 1) + ")</small></td>" +
+            "<td>" + esc(o.notes || "-") + (o.address ? "<br><small>العنوان: " + esc(o.address) + "</small>" : "") + "</td>" +
+            "<td><div class='stage-box'>" +
+              "<span class='stage-chip " + (o.customStage ? "custom" : "") + "'>" + esc(label) + "</span>" +
+              "<select data-stage-select='" + esc(o.id) + "'>" + opts + "</select>" +
+              "<input type='text' placeholder='حالة مخصصة...' value='" + esc(o.customStage || "") + "' data-custom-input='" + esc(o.id) + "' />" +
+              "<div class='actions-row'>" +
+                "<button class='btn btn-gold btn-sm' data-save-custom='" + esc(o.id) + "'>حفظ الحالة</button>" +
+                "<button class='btn btn-red btn-sm' data-trash='" + esc(o.id) + "'>نقل للسلة</button>" +
+              "</div>" +
+            "</div></td>" +
+            "</tr>";
         }).join("") : "<tr><td colspan='5' class='empty-cell'>لا توجد طلبات.</td></tr>";
 
+        tb.querySelectorAll("[data-stage-select]").forEach(sel => {
+          sel.onchange = async () => {
+            const id = sel.getAttribute("data-stage-select");
+            const idx = Number(sel.value || 0);
+            state.orders = state.orders.map(o => o.id === id ? Object.assign({}, o, { stageIndex: idx, customStage: "", status: STAGES[idx] }) : o);
+            renderAll();
+            await pushCloudState();
+            showAlert("تم تحديث مسار الطلب " + id + " إلى: " + STAGES[idx], true);
+          };
+        });
+
+        tb.querySelectorAll("[data-save-custom]").forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.getAttribute("data-save-custom");
+            const inp = tb.querySelector("[data-custom-input='" + id + "']");
+            const customVal = (inp?.value || "").trim();
+            state.orders = state.orders.map(o => {
+              if (o.id !== id) return o;
+              if (customVal) return Object.assign({}, o, { customStage: customVal, status: customVal });
+              const idx = Number(o.stageIndex || 0);
+              return Object.assign({}, o, { customStage: "", status: STAGES[idx] });
+            });
+            renderAll();
+            await pushCloudState();
+            showAlert(customVal ? "تم حفظ الحالة المخصصة للطلب " + id : "تمت العودة للمرحلة القياسية للطلب " + id, true);
+          };
+        });
+
         tb.querySelectorAll("[data-trash]").forEach(btn => {
-          btn.onclick = () => {
+          btn.onclick = async () => {
             const id = btn.getAttribute("data-trash");
             const found = state.orders.find(o => String(o.id) === String(id));
             if (!found) return;
             state.orders = state.orders.filter(o => String(o.id) !== String(id));
             state.deletedOrders.unshift(found);
-            writeArr(ORDERS_KEY, state.orders);
-            writeArr(DELETED_KEY, state.deletedOrders);
             renderAll();
+            await pushCloudState();
             showAlert("تم نقل الطلب إلى سلة المحذوفات.", true);
           };
         });
@@ -786,15 +1167,14 @@
         ).join("") : "<tr><td colspan='4' class='empty-cell'>السلة فارغة.</td></tr>";
 
         tb.querySelectorAll("[data-res]").forEach(btn => {
-          btn.onclick = () => {
+          btn.onclick = async () => {
             const id = btn.getAttribute("data-res");
             const found = state.deletedOrders.find(o => String(o.id) === String(id));
             if (!found) return;
             state.deletedOrders = state.deletedOrders.filter(o => String(o.id) !== String(id));
             state.orders.unshift(found);
-            writeArr(ORDERS_KEY, state.orders);
-            writeArr(DELETED_KEY, state.deletedOrders);
             renderAll();
+            await pushCloudState();
           };
         });
       }
@@ -826,26 +1206,54 @@
       }
 
       async function loadAndRender() {
-        state.orders = readArr(ORDERS_KEY);
+        const localHistory = readArr(ORDER_HISTORY_KEY);
+        state.orders = mergeById(readArr(ORDERS_KEY), localHistory);
         state.deletedOrders = readArr(DELETED_KEY);
         state.adminOrders = readArr(ADMIN_ORDERS_KEY);
         state.users = readArr(USERS_KEY);
-        state.loginLogs = readArr(LOGINS_KEY);
-        state.visitorLogs = readArr(VISITORS_KEY);
+        state.loginLogs = readArr(LOGINS_KEY).map(normalizeLogin);
+        state.visitorLogs = readArr(VISITORS_KEY).map(normalizeVisitor);
+
+        const isNewVisit = recordAdminVisitLocal();
 
         try {
           const res = await fetch(NPOINT_URL, { cache: "no-store" });
           if (res.ok) {
             const data = await res.json();
-            if (Array.isArray(data.visitorLogs)) {
-              state.visitorLogs = data.visitorLogs;
-              writeArr(VISITORS_KEY, data.visitorLogs);
+            if (Array.isArray(data.orders) && data.orders.length) {
+              state.orders = mergeById(data.orders, state.orders);
+              writeArr(ORDERS_KEY, state.orders);
+            }
+            if (Array.isArray(data.deletedOrders)) {
+              state.deletedOrders = data.deletedOrders;
+              writeArr(DELETED_KEY, data.deletedOrders);
+            }
+            if (Array.isArray(data.adminOrders)) {
+              state.adminOrders = data.adminOrders;
+              writeArr(ADMIN_ORDERS_KEY, data.adminOrders);
+            }
+            const cloudVisitors = [
+              ...(Array.isArray(data.visitorLogs) ? data.visitorLogs : []),
+              ...(Array.isArray(data.visitors) ? data.visitors : [])
+            ];
+            if (cloudVisitors.length) {
+              state.visitorLogs = mergeByKey(cloudVisitors, state.visitorLogs, normalizeVisitor);
+              writeArr(VISITORS_KEY, state.visitorLogs);
+            }
+            const cloudLogins = [
+              ...(Array.isArray(data.loginLogs) ? data.loginLogs : []),
+              ...(Array.isArray(data.logins) ? data.logins : [])
+            ];
+            if (cloudLogins.length) {
+              state.loginLogs = mergeByKey(cloudLogins, state.loginLogs, normalizeLogin);
+              writeArr(LOGINS_KEY, state.loginLogs);
             }
             if (Array.isArray(data.users) && data.users.length) {
               state.users = data.users;
               writeArr(USERS_KEY, data.users);
             }
             document.getElementById("syncStatusText").textContent = "متصل بالسحابة — آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+            if (isNewVisit) await pushCloudState();
           }
         } catch (e) {
           document.getElementById("syncStatusText").textContent = "عرض محلي";
@@ -853,8 +1261,9 @@
         renderAll();
       }
 
-      document.getElementById("adminOrderForm")?.addEventListener("submit", (e) => {
+      document.getElementById("adminOrderForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const customStage = (document.getElementById("aoCustomStage")?.value || "").trim();
         const item = {
           id: "ADM-" + String(Date.now()).slice(-6),
           recipientName: document.getElementById("aoRecipientName").value.trim(),
@@ -863,14 +1272,18 @@
           service: document.getElementById("aoService").value,
           qty: Number(document.getElementById("aoQty").value || 1),
           notes: document.getElementById("aoNotes").value.trim(),
-          stage: STAGES[0],
+          stageIndex: 0,
+          customStage,
+          stage: customStage || STAGES[0],
           createdAt: new Date().toLocaleString("ar-EG")
         };
         state.adminOrders.unshift(item);
-        writeArr(ADMIN_ORDERS_KEY, state.adminOrders);
         e.target.reset();
         renderAll();
-        showAlert("تم إنشاء الأوردر الخاص.", true);
+        await pushCloudState();
+        drawAdminReceipt(item);
+        downloadAdminReceiptPng(true);
+        showAlert("تم إنشاء الأوردر وإصدار الإيصال وتنزيله وفتح واتساب.", true);
       });
 
       document.getElementById("refreshBtn")?.addEventListener("click", loadAndRender);
@@ -879,10 +1292,10 @@
       visitorDatePicker?.addEventListener("change", () => { visitorMode = "DAY"; renderVisitors(); });
       searchInput?.addEventListener("input", renderOrders);
       stageFilter?.addEventListener("change", renderOrders);
-      document.getElementById("emptyTrashBtn")?.addEventListener("click", () => {
+      document.getElementById("emptyTrashBtn")?.addEventListener("click", async () => {
         state.deletedOrders = [];
-        writeArr(DELETED_KEY, []);
         renderAll();
+        await pushCloudState();
       });
 
       document.querySelectorAll(".stat-card").forEach(card => {
