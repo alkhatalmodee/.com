@@ -36,9 +36,9 @@
         radial-gradient(circle at 18% 0%, rgba(234, 179, 8, 0.09), transparent 40%),
         var(--bg-dark);
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* هيدر ثابت وموحّد */
     header.navbar {
       position: sticky;
       top: 0;
@@ -155,6 +155,7 @@
       width: 104px;
       height: 104px;
       border-radius: 50%;
+      display: grid;
       place-items: center;
       font-size: 32px;
       font-weight: 800;
@@ -367,7 +368,8 @@
         src="logo.jpg"
         alt="شعار الخط المضئ"
         class="brand-logo-img"
-        data-fallback-target="navFallbackKm"
+        id="navLogoImg"
+        data-fallback-id="navFallbackKm"
       />
       <div id="navFallbackKm" class="brand-km" style="display:none;" aria-hidden="true">KM</div>
     </a>
@@ -380,7 +382,8 @@
           src="logo.jpg"
           alt="شعار الخط المضئ"
           class="hero-logo-img"
-          data-fallback-target="heroFallbackKm"
+          id="heroLogoImg"
+          data-fallback-id="heroFallbackKm"
         />
         <div id="heroFallbackKm" class="hero-logo-km" style="display:none;" aria-hidden="true">KM</div>
       </div>
@@ -479,21 +482,47 @@
   <script src="visitor-tracker.js"></script>
   <script>
     (function () {
-      const LOGO_FALLBACKS = ["logo.jpeg", "logo", "images/logo.jpg", "لوجو صوره الملف.jpeg"];
-      document.querySelectorAll("img[data-fallback-target]").forEach((img) => {
-        img.addEventListener("error", function () {
-          const step = Number(this.dataset.step || "0");
-          if (step < LOGO_FALLBACKS.length) {
-            this.dataset.step = String(step + 1);
-            this.src = LOGO_FALLBACKS[step];
+      const FALLBACK_SRCS = [
+        "logo.jpeg",
+        "logo.png",
+        "logo.webp",
+        "logo",
+        "images/logo.jpg",
+        "images/logo.png",
+        "لوجو صوره الملف.jpeg",
+        encodeURI("لوجو صوره الملف.jpeg")
+      ];
+
+      function wireLogoFallback(img) {
+        if (!img || img.dataset.wired === "1") return;
+        img.dataset.wired = "1";
+        img.dataset.step = "0";
+
+        const showFallback = () => {
+          img.alt = "";
+          img.style.display = "none";
+          const fbId = img.getAttribute("data-fallback-id");
+          const fb = fbId ? document.getElementById(fbId) : null;
+          if (fb) fb.style.display = "grid";
+        };
+
+        const tryNext = () => {
+          const step = Number(img.dataset.step || "0");
+          if (step < FALLBACK_SRCS.length) {
+            img.dataset.step = String(step + 1);
+            img.src = FALLBACK_SRCS[step];
           } else {
-            this.style.display = "none";
-            const targetId = this.getAttribute("data-fallback-target");
-            const fallbackEl = targetId ? document.getElementById(targetId) : null;
-            if (fallbackEl) fallbackEl.style.display = "grid";
+            showFallback();
           }
-        });
-      });
+        };
+
+        img.addEventListener("error", tryNext);
+        if (img.complete && img.naturalWidth === 0) {
+          tryNext();
+        }
+      }
+
+      document.querySelectorAll("img[data-fallback-id]").forEach(wireLogoFallback);
 
       const topBtn = document.getElementById("scrollTopBtn");
       window.addEventListener("scroll", () => {
