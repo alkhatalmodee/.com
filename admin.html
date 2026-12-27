@@ -436,7 +436,18 @@
         src="logo.jpg"
         alt="شعار الخط المضيء"
         class="brand-logo-img"
-        data-fallback-target="navFallbackKm"
+        onerror="
+          const list = ['logo.jpeg', 'logo', 'images/logo.jpg', 'لوجو صوره الملف.jpeg'];
+          const i = Number(this.dataset.i || 0);
+          if (i < list.length) {
+            this.dataset.i = String(i + 1);
+            this.src = list[i];
+          } else {
+            this.style.display = 'none';
+            const fb = document.getElementById('navFallbackKm');
+            if (fb) fb.style.display = 'grid';
+          }
+        "
       />
       <div id="navFallbackKm" class="brand-km" style="display:none;" aria-hidden="true">KM</div>
     </a>
@@ -619,22 +630,6 @@
 
   <script>
     (function () {
-      const LOGO_FALLBACKS = ["logo.jpeg", "logo", "images/logo.jpg", "لوجو صوره الملف.jpeg"];
-      document.querySelectorAll("img[data-fallback-target]").forEach((img) => {
-        img.addEventListener("error", function () {
-          const step = Number(this.dataset.step || "0");
-          if (step < LOGO_FALLBACKS.length) {
-            this.dataset.step = String(step + 1);
-            this.src = LOGO_FALLBACKS[step];
-          } else {
-            this.style.display = "none";
-            const targetId = this.getAttribute("data-fallback-target");
-            const fallbackEl = targetId ? document.getElementById(targetId) : null;
-            if (fallbackEl) fallbackEl.style.display = "grid";
-          }
-        });
-      });
-
       const NPOINT_URL = "https://api.npoint.io/5d384f067a8054856ee7";
       const ADMIN_WHATSAPP = "201044010852";
       const ORDERS_KEY = "alkhatOrders";
@@ -647,6 +642,11 @@
       const SESSION_KEY = "alkhatAdminVerifiedSession";
       const VISIT_DEDUP_KEY = "alkhatAdminVisitRecordedAt";
       const STAGES = ["تم استلام الطلب", "قيد التجهيز", "خرج للتوصيل", "تم التوصيل"];
+
+      const ADMIN_CREDENTIALS = [
+        { user: "Alkhat", pass: "AlkhatAlmodee1", role: "Alkhat" },
+        { user: "mohamed", pass: "Mohamed#1234 Art", role: "mohamed" }
+      ];
 
       let visitorMode = "DAY";
       let lastReceiptOrder = null;
@@ -942,9 +942,9 @@
         alertBox.textContent = msg;
       }
 
-      function setGate(ok) {
+      function setGate(ok, role) {
         if (ok) {
-          sessionStorage.setItem(SESSION_KEY, "admin");
+          sessionStorage.setItem(SESSION_KEY, role || "admin");
           gateOverlay.classList.add("hidden");
           gateError.style.display = "none";
         } else {
@@ -955,11 +955,15 @@
 
       gateForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const u = (document.getElementById("gateUser")?.value || "").trim().toLowerCase();
-        const p = (gatePassword?.value || "").trim();
-        if (u === "admin" && p === "1234") {
-          setGate(true);
-          recordAdminLoginLocal(u);
+        const rawUser = (document.getElementById("gateUser")?.value || "").trim().toLowerCase();
+        const rawPass = (gatePassword?.value || "").trim();
+        const matched = ADMIN_CREDENTIALS.find(
+          (cred) => cred.user.toLowerCase() === rawUser && cred.pass === rawPass
+        );
+
+        if (matched) {
+          setGate(true, matched.role);
+          recordAdminLoginLocal(matched.user);
           renderAll();
           await pushCloudState();
           await loadAndRender();
@@ -1343,7 +1347,8 @@
         });
       });
 
-      setGate(sessionStorage.getItem(SESSION_KEY) === "admin");
+      const savedRole = sessionStorage.getItem(SESSION_KEY);
+      setGate(savedRole === "admin" || savedRole === "mohamed", savedRole);
       loadAndRender();
     })();
   </script>
