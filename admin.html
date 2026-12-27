@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الأدمن - Al-Khat Al-Modee</title>
+  <style>
+    :root {
+      --bg: #100f10;
+      --card: #1a191b;
+      --input: #141315;
+      --ink: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: rgba(255, 255, 255, 0.1);
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --green: #16a34a;
+      --red: #dc2626;
+      --purple: #a855f7;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 85% 8%, rgba(127, 29, 29, 0.18), transparent 36%),
+        radial-gradient(circle at 14% 12%, rgba(234, 179, 8, 0.11), transparent 42%),
+        var(--bg);
+      color: var(--ink);
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 12px 28px;
+      background: rgba(16, 15, 16, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar nav ul li a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      transition: color 0.2s ease;
+    }
+
+    .navbar nav ul li a:hover,
+    .navbar nav ul li a.active { color: var(--gold-bright); }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .brand-texts {
+      display: flex;
+      flex-direction: column;
+      text-align: right;
+      line-height: 1.2;
+    }
+
+    .brand-texts strong { font-size: 17px; font-weight: 800; color: #fff; }
+    .brand-texts span { font-size: 11.5px; color: var(--muted); }
+
+    .brand-logo-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      background: var(--bg);
+    }
+
+    .brand-km {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 14px;
+      background: rgba(234, 179, 8, 0.08);
+    }
+
+    .page-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 22px auto 44px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .head-panel, .table-section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+      min-width: 0;
+    }
+
+    .head-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .head-panel h1 { margin: 0 0 4px 0; font-size: 21px; color: var(--gold-bright); }
+    .head-panel p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .btn {
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: var(--bg); font-weight: 800; }
+    .btn-green { background: rgba(22, 163, 74, 0.2); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .btn-red { background: rgba(220, 38, 38, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-purple { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.4); }
+    .btn-gray { background: var(--input); color: var(--ink); border-color: var(--line); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .date-picker-input {
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      background: var(--input);
+      color: var(--ink);
+    }
+
+    .ten-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .stat-card:hover { transform: translateY(-3px); }
+
+    .stat-card:nth-child(1)  { border-top-color: #eab308; background: linear-gradient(180deg, rgba(234, 179, 8, 0.14), var(--card) 55%); }
+    .stat-card:nth-child(1) .s-val  { color: #facc15; }
+
+    .stat-card:nth-child(2)  { border-top-color: #38bdf8; background: linear-gradient(180deg, rgba(56, 189, 248, 0.14), var(--card) 55%); }
+    .stat-card:nth-child(2) .s-val  { color: #7dd3fc; }
+
+    .stat-card:nth-child(3)  { border-top-color: #fb923c; background: linear-gradient(180deg, rgba(251, 146, 60, 0.14), var(--card) 55%); }
+    .stat-card:nth-child(3) .s-val  { color: #fdba74; }
+
+    .stat-card:nth-child(4)  { border-top-color: #c084fc; background: linear-gradient(180deg, rgba(192, 132, 252, 0.14), var(--card) 55%); }
+    .stat-card:nth-child(4) .s-val  { color: #e9d5ff; }
+
+    .stat-card:nth-child(5)  { border-top-color: #4ade80; background: linear-gradient(180deg, rgba(74, 222, 128, 0.14), var(--card) 55%); }
+    .stat-card:nth-child(5) .s-val  { color: #86efac; }
+
+    .stat-card:nth-child(6)  { border-top-color: #f472b6; background: linear-gradient(180deg, rgba(244, 114, 182, 0.14), var(--card) 55%); }
+    .stat-card:nth-child(6) .s-val  { color: #f9a8d4; }
+
+    .stat-card:nth-child(7)  { border-top-color: #2dd4bf; background: linear-gradient(180deg, rgba(45, 212, 191, 0.14), var(--card) 55%); }
+    .stat-card:nth-child(7) .s-val  { color: #5eead4; }
+
+    .stat-card:nth-child(8)  { border-top-color: #818cf8; background: linear-gradient(180deg, rgba(129, 140, 248, 0.14), var(--card) 55%); }
+    .stat-card:nth-child(8) .s-val  { color: #a5b4fc; }
+
+    .stat-card:nth-child(9)  { border-top-color: #a3e635; background: linear-gradient(180deg, rgba(163, 230, 53, 0.14), var(--card) 55%); }
+    .stat-card:nth-child(9) .s-val  { color: #bef264; }
+
+    .stat-card:nth-child(10) { border-top-color: #f87171; background: linear-gradient(180deg, rgba(248, 113, 113, 0.14), var(--card) 55%); }
+    .stat-card:nth-child(10) .s-val { color: #fca5a5; }
+
+    .stat-card .s-title { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+    .stat-card .s-val { font-size: 24px; font-weight: 800; color: var(--gold-bright); }
+
+    .alert-box { display: none; padding: 11px 14px; border-radius: 11px; font-size: 13px; font-weight: 700; }
+
+    .section-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-top h2 { margin: 0; font-size: 17px; color: var(--gold-bright); }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .grid-form input, .grid-form select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      background: var(--input);
+      color: var(--ink);
+    }
+
+    .share-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 11px;
+      background: var(--input);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      display: none;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .receipt-box {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 13px;
+      background: var(--input);
+      border: 2px dashed var(--gold);
+      display: none;
+      font-size: 13.5px;
+      line-height: 1.9;
+    }
+
+    .receipt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .track-url-text {
+      display: inline-block;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      direction: ltr;
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filter-bar input, .filter-bar select {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      background: var(--input);
+      color: var(--ink);
+    }
+    .filter-bar input { flex: 1; min-width: 220px; }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--input);
+    }
+
+    table { width: 100%; border-collapse: collapse; min-width: 860px; background: var(--input); }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      border-left: 1px solid rgba(255, 255, 255, 0.05);
+      text-align: right;
+      font-size: 13px;
+      vertical-align: top;
+      color: var(--ink);
+    }
+    th:last-child, td:last-child { border-left: none; }
+    th { background: #1f1d21; font-weight: 800; color: var(--gold-bright); }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(234, 179, 8, 0.05); }
+
+    .code-badge {
+      display: inline-block;
+      background: rgba(234, 179, 8, 0.14);
+      color: var(--gold-bright);
+      border: 1px dashed rgba(234, 179, 8, 0.55);
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stage-chip {
+      display: inline-block;
+      background: rgba(234, 179, 8, 0.16);
+      color: var(--gold-bright);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .stage-chip.custom { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.45); }
+
+    .stage-box { display: flex; flex-direction: column; gap: 6px; min-width: 185px; }
+    .stage-box select, .stage-box input {
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      width: 100%;
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    .empty-cell { text-align: center; color: var(--muted); padding: 20px; }
+
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 9, 10, 0.85);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .gate-overlay.hidden { display: none; }
+
+    .gate-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    .gate-card h2 { margin: 0 0 6px 0; font-size: 20px; color: var(--gold-bright); }
+    .gate-card p { margin: 0 0 14px 0; font-size: 13px; color: var(--muted); }
+    .gate-field { margin-bottom: 12px; }
+    .gate-field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .gate-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--input);
+      color: var(--ink);
+    }
+
+    .gate-pass-wrap { position: relative; display: flex; align-items: center; }
+    .gate-pass-wrap input { padding-left: 42px; }
+    .gate-eye-btn {
+      position: absolute;
+      left: 8px;
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .gate-eye-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .gate-error { display: none; color: #fca5a5; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; }
+
+    @media (max-width: 980px) { .ten-cards { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+      header.navbar { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+      .navbar nav ul { gap: 14px; }
+      .navbar nav ul li a { font-size: 14px; }
+    }
+    @media (max-width: 520px) { .ten-cards { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <nav>
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="admin.html" class="active">لوحة الأدمن</a></li>
+        <li><a href="visitors.html">الزوار</a></li>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="order.html">لطلب الأوردر</a></li>
+      </ul>
+    </nav>
+
+    <a href="index.html" class="brand-mark">
+      <div class="brand-texts">
+        <strong>الخط المضئ</strong>
+        <span>لوحة التحكم — أونلاين</span>
+      </div>
+      <img
+        src="logo.jpg"
+        alt="شعار الخط المضئ"
+        class="brand-logo-img"
+        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='لوجو صوره الملف.jpeg';}else{this.style.display='none';document.getElementById('navFallbackKm').style.display='grid';}"
+      />
+      <div id="navFallbackKm" class="brand-km" style="display:none;" aria-hidden="true">KM</div>
+    </a>
+  </header>
+
+  <div class="gate-overlay" id="gateOverlay">
+    <form class="gate-card" id="gateForm" novalidate>
+      <h2>دخول الأدمن</h2>
+      <p>أدخل اسم المستخدم وكلمة السر لفتح لوحة الأدمن.</p>
+      <div class="gate-field">
+        <label for="gateUser">اسم المستخدم</label>
+        <input type="text" id="gateUser" placeholder="اسم المستخدم" dir="auto" autocomplete="username" />
+      </div>
+      <div class="gate-field">
+        <label for="gatePassword">كلمة السر</label>
+        <div class="gate-pass-wrap">
+          <input type="password" id="gatePassword" placeholder="كلمة السر" autocomplete="current-password" />
+          <button type="button" class="gate-eye-btn" id="toggleGateEye" aria-label="إظهار أو إخفاء كلمة السر" aria-pressed="false">
+            <svg id="gateEyeOpen" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <svg id="gateEyeClosed" viewBox="0 0 24 24" style="display:none;"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-3.17 4.43"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div class="gate-error" id="gateError">اسم المستخدم أو كلمة السر غير صحيحة.</div>
+      <div class="actions-row" style="justify-content: space-between;">
+        <button type="submit" class="btn btn-gold">دخول</button>
+        <a href="login.html" class="btn btn-gray">تسجيل الدخول</a>
+      </div>
+    </form>
+  </div>
+
+  <main class="page-wrap">
+    <section class="head-panel">
+      <div>
+        <h1>لوحة تحكم الأدمن — الخط المضئ</h1>
+        <p id="syncStatusText">جاري تحميل البيانات وتثبيت الحالة...</p>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-gold" id="refreshBtn">تحديث وسحب من السحابة</button>
+        <button type="button" class="btn btn-gray" id="lockBtn">قفل اللوحة</button>
+        <a href="order.html" class="btn btn-green">إضافة أوردر</a>
+      </div>
+    </section>
+
+    <section class="ten-cards">
+      <div class="stat-card" data-jump="ordersSection" data-filter="ALL"><div class="s-title">1. إجمالي الطلبات</div><div class="s-val" id="cardTotalOrders">0</div></div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="0"><div class="s-title">2. تم استلام الطلب</div><div class="s-val" id="cardReceived">0</div></div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="1"><div class="s-title">3. قيد التجهيز</div><div class="s-val" id="cardPreparing">0</div></div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="2"><div class="s-title">4. خرج للتوصيل</div><div class="s-val" id="cardOutDelivery">0</div></div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="3"><div class="s-title">5. تم التوصيل</div><div class="s-val" id="cardDelivered">0</div></div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="CUSTOM"><div class="s-title">6. حالة مخصصة</div><div class="s-val" id="cardCustomStage">0</div></div>
+      <div class="stat-card" data-jump="visitorsSection"><div class="s-title">7. زوار اليوم</div><div class="s-val" id="cardTodayVisitors">0</div></div>
+      <div class="stat-card" data-jump="loginLogsSection"><div class="s-title">8. تسجيلات الدخول</div><div class="s-val" id="cardLoginCount">0</div></div>
+      <div class="stat-card" data-jump="accountsSection"><div class="s-title">9. الحسابات المنشأة</div><div class="s-val" id="cardAccountsCount">0</div></div>
+      <div class="stat-card" data-jump="adminOrdersSection"><div class="s-title">10. أوردرات الأدمن</div><div class="s-val" id="cardAdminOrdersCount">0</div></div>
+    </section>
+
+    <div class="alert-box" id="alertBox"></div>
+
+    <section class="table-section" id="adminOrdersSection">
+      <div class="section-top"><h2>أوردرات الأدمن الخاصة</h2></div>
+      <form id="adminOrderForm">
+        <div class="grid-form">
+          <input type="text" id="aoRecipientName" placeholder="اسم المستلم" required />
+          <input type="tel" id="aoRecipientPhone" placeholder="رقم المستلم" required />
+          <input type="text" id="aoProductName" placeholder="اسم المنتج" required />
+          <select id="aoService">
+            <option value="طباعة برايل">طباعة برايل</option>
+            <option value="تصميم / ديزاين">تصميم / ديزاين</option>
+            <option value="خدمات كمبيوتر">خدمات كمبيوتر</option>
+          </select>
+          <input type="number" id="aoQty" min="1" value="1" required />
+          <input type="text" id="aoNotes" placeholder="ملاحظات" />
+        </div>
+        <button type="submit" class="btn btn-purple">إنشاء أوردر</button>
+      </form>
+      <div class="share-box" id="adminOrderShareBox"></div>
+      <div class="receipt-box" id="adminOrderReceiptBox"></div>
+      <div class="table-scroll" style="margin-top:12px;">
+        <table>
+          <thead><tr><th>الكود</th><th>المستلم</th><th>المنتج</th><th>الخدمة / الكمية</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody id="adminOrdersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-section" id="ordersSection">
+      <div class="section-top"><h2>الطلبات والأوردرات</h2></div>
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="ابحث بالكود أو الاسم أو الهاتف..." />
+        <select id="stageFilter">
+          <option value="ALL">كل الحالات</option>
+          <option value="0">تم استلام الطلب</option>
+          <option value="1">قيد التجهيز</option>
+          <option value="2">خرج للتوصيل</option>
+          <option value="3">تم التوصيل</option>
+          <option value="CUSTOM">حالة مخصصة</option>
+        </select>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>الكود</th><th>العميل</th><th>الخدمة</th><th>التفاصيل</th><th>الحالة والتحكم</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-section" id="trashSection">
+      <div class="section-top">
+        <h2>سلة المحذوفات</h2>
+        <button type="button" class="btn btn-red btn-sm" id="emptyTrashBtn">إفراغ السلة</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>الكود</th><th>العميل</th><th>الخدمة</th><th>تحكم</th></tr></thead>
+          <tbody id="trashBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-section" id="visitorsSection">
+      <div class="section-top">
+        <h2>زوار الموقع</h2>
+        <div class="actions-row">
+          <input type="date" id="visitorDatePicker" class="date-picker-input" />
+          <button type="button" class="btn btn-gold btn-sm" id="todayVisitorsBtn">اليوم</button>
+          <button type="button" class="btn btn-gray btn-sm" id="allVisitorsBtn">كل الأيام</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>الوقت</th><th>الصفحة</th><th>الجهاز</th><th>الدولة</th><th>المدينة</th></tr></thead>
+          <tbody id="visitorsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-section" id="loginLogsSection">
+      <div class="section-top"><h2>سجل تسجيلات الدخول</h2></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>الوقت</th><th>المستخدم</th><th>الجهاز</th></tr></thead>
+          <tbody id="loginLogsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-section" id="accountsSection">
+      <div class="section-top"><h2>الحسابات المنشأة</h2></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>التاريخ</th><th>الاسم</th><th>الهاتف</th><th>العنوان</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer style="text-align: center; padding: 22px 16px; margin-top: 12px; border-top: 1px solid rgba(234, 179, 8, 0.25); background: linear-gradient(180deg, rgba(26, 25, 27, 0.96), rgba(16, 15, 16, 0.99)); border-radius: 18px;">
+      <p style="font-size: 13.5px; color: #f4f4f5; margin: 0 0 8px; font-weight: 600;">
+        الخط المضئ | Al-Khat Al-Modee © جميع الحقوق محفوظه
+      </p>
+      <p style="font-size: 13.5px; color: #a1a1aa; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
+        <span>&lt; Developed By&gt;</span>
+        <a href="https://wa.me/201044010852" target="_blank" rel="noopener noreferrer"
+           style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(234, 179, 8, 0.14); color: #facc15; font-weight: 700; text-decoration: none; border: 1px solid rgba(234, 179, 8, 0.35);">
+          <span>💬</span>
+          <span>Al-Khat Al-Modee</span>
+        </a>
+        <span>&lt;All Copy Rights Reserved @2027&gt;</span>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const NPOINT_URL = "https://api.npoint.io/5d384f067a8054856ee7";
+      const ORDERS_KEY = "alkhatOrders";
+      const DELETED_KEY = "alkhatDeletedOrders";
+      const ADMIN_ORDERS_KEY = "alkhatAdminOnlyOrders";
+      const USERS_KEY = "alkhatUsers";
+      const LOGINS_KEY = "alkhatLoginLogs";
+      const VISITORS_KEY = "alkhatVisitorLogs";
+      const SESSION_KEY = "alkhatAdminVerifiedSession";
+      const STAGES = ["تم استلام الطلب", "قيد التجهيز", "خرج للتوصيل", "تم التوصيل"];
+
+      let visitorMode = "DAY";
+      let state = { orders: [], deletedOrders: [], adminOrders: [], users: [], loginLogs: [], visitorLogs: [] };
+
+      const gateOverlay = document.getElementById("gateOverlay");
+      const gateForm = document.getElementById("gateForm");
+      const gatePassword = document.getElementById("gatePassword");
+      const toggleGateEye = document.getElementById("toggleGateEye");
+      const gateEyeOpen = document.getElementById("gateEyeOpen");
+      const gateEyeClosed = document.getElementById("gateEyeClosed");
+      const gateError = document.getElementById("gateError");
+      const visitorDatePicker = document.getElementById("visitorDatePicker");
+      const searchInput = document.getElementById("searchInput");
+      const stageFilter = document.getElementById("stageFilter");
+      const alertBox = document.getElementById("alertBox");
+
+      function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+      function readArr(k) { try { const d = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
+      function writeArr(k, v) { try { localStorage.setItem(k, JSON.stringify(v || [])); } catch (e) {} }
+      function todayIso() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date()); }
+      if (visitorDatePicker && !visitorDatePicker.value) visitorDatePicker.value = todayIso();
+
+      toggleGateEye?.addEventListener("click", () => {
+        const show = gatePassword.type === "password";
+        gatePassword.type = show ? "text" : "password";
+        toggleGateEye.setAttribute("aria-pressed", show ? "true" : "false");
+        gateEyeOpen.style.display = show ? "none" : "block";
+        gateEyeClosed.style.display = show ? "block" : "none";
+      });
+
+      function showAlert(msg, ok) {
+        if (!alertBox) return;
+        alertBox.style.display = "block";
+        alertBox.style.background = ok ? "rgba(22, 163, 74, 0.16)" : "rgba(220, 38, 38, 0.16)";
+        alertBox.style.color = ok ? "#86efac" : "#fca5a5";
+        alertBox.style.border = ok ? "1px solid rgba(34, 197, 94, 0.4)" : "1px solid rgba(239, 68, 68, 0.4)";
+        alertBox.textContent = msg;
+      }
+
+      function setGate(ok) {
+        if (ok) {
+          sessionStorage.setItem(SESSION_KEY, "admin");
+          gateOverlay.classList.add("hidden");
+          gateError.style.display = "none";
+        } else {
+          sessionStorage.removeItem(SESSION_KEY);
+          gateOverlay.classList.remove("hidden");
+        }
+      }
+
+      gateForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const u = (document.getElementById("gateUser")?.value || "").trim().toLowerCase();
+        const p = (gatePassword?.value || "").trim();
+        if (u === "admin" && p === "1234") {
+          setGate(true);
+          loadAndRender();
+        } else {
+          gateError.style.display = "block";
+        }
+      });
+
+      document.getElementById("lockBtn")?.addEventListener("click", () => setGate(false));
+
+      function renderCards() {
+        const t = todayIso();
+        document.getElementById("cardTotalOrders").textContent = state.orders.length;
+        document.getElementById("cardReceived").textContent = state.orders.filter(o => !o.customStage && Number(o.stageIndex || 0) === 0).length;
+        document.getElementById("cardPreparing").textContent = state.orders.filter(o => !o.customStage && Number(o.stageIndex || 0) === 1).length;
+        document.getElementById("cardOutDelivery").textContent = state.orders.filter(o => !o.customStage && Number(o.stageIndex || 0) === 2).length;
+        document.getElementById("cardDelivered").textContent = state.orders.filter(o => !o.customStage && Number(o.stageIndex || 0) === 3).length;
+        document.getElementById("cardCustomStage").textContent = state.orders.filter(o => Boolean(o.customStage)).length;
+        document.getElementById("cardTodayVisitors").textContent = state.visitorLogs.filter(v => (v.visitedAtDateKey || "") === t).length;
+        document.getElementById("cardLoginCount").textContent = state.loginLogs.length;
+        document.getElementById("cardAccountsCount").textContent = state.users.length;
+        document.getElementById("cardAdminOrdersCount").textContent = state.adminOrders.length;
+      }
+
+      function renderAdminOrders() {
+        const tb = document.getElementById("adminOrdersBody");
+        if (!tb) return;
+        tb.innerHTML = state.adminOrders.length ? state.adminOrders.map(o =>
+          "<tr><td><span class='code-badge'>" + esc(o.id) + "</span></td><td>" + esc(o.recipientName) + "<br><small>" + esc(o.recipientPhone) + "</small></td><td>" + esc(o.productName) + "</td><td>" + esc(o.service + " × " + o.qty) + "</td><td><span class='stage-chip'>" + esc(o.stage || STAGES[0]) + "</span></td><td><button class='btn btn-red btn-sm' data-del-ao='" + esc(o.id) + "'>حذف</button></td></tr>"
+        ).join("") : "<tr><td colspan='6' class='empty-cell'>لا توجد أوردرات خاصة.</td></tr>";
+
+        tb.querySelectorAll("[data-del-ao]").forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.getAttribute("data-del-ao");
+            state.adminOrders = state.adminOrders.filter(o => o.id !== id);
+            writeArr(ADMIN_ORDERS_KEY, state.adminOrders);
+            renderAll();
+          };
+        });
+      }
+
+      function renderOrders() {
+        const tb = document.getElementById("ordersBody");
+        if (!tb) return;
+        const q = (searchInput?.value || "").trim().toLowerCase();
+        const f = stageFilter?.value || "ALL";
+        const list = state.orders.filter(o => {
+          const idx = Number(o.stageIndex || 0);
+          if (f === "CUSTOM" && !o.customStage) return false;
+          if (f !== "ALL" && f !== "CUSTOM" && (o.customStage || idx !== Number(f))) return false;
+          if (!q) return true;
+          return [o.id, o.customerName, o.phone, o.service].join(" ").toLowerCase().includes(q);
+        });
+        tb.innerHTML = list.length ? list.map(o => {
+          const idx = Number(o.stageIndex || 0);
+          const label = o.customStage || STAGES[idx] || STAGES[0];
+          return "<tr><td><span class='code-badge'>" + esc(o.id) + "</span></td><td>" + esc(o.customerName || "-") + "<br><small>" + esc(o.phone || "-") + "</small></td><td>" + esc(o.service || "-") + "</td><td>" + esc(o.notes || "-") + "</td><td><div class='stage-box'><span class='stage-chip " + (o.customStage ? "custom" : "") + "'>" + esc(label) + "</span><button class='btn btn-red btn-sm' data-trash='" + esc(o.id) + "'>نقل للسلة</button></div></td></tr>";
+        }).join("") : "<tr><td colspan='5' class='empty-cell'>لا توجد طلبات.</td></tr>";
+
+        tb.querySelectorAll("[data-trash]").forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.getAttribute("data-trash");
+            const found = state.orders.find(o => String(o.id) === String(id));
+            if (!found) return;
+            state.orders = state.orders.filter(o => String(o.id) !== String(id));
+            state.deletedOrders.unshift(found);
+            writeArr(ORDERS_KEY, state.orders);
+            writeArr(DELETED_KEY, state.deletedOrders);
+            renderAll();
+            showAlert("تم نقل الطلب إلى سلة المحذوفات.", true);
+          };
+        });
+      }
+
+      function renderTrash() {
+        const tb = document.getElementById("trashBody");
+        if (!tb) return;
+        tb.innerHTML = state.deletedOrders.length ? state.deletedOrders.map(o =>
+          "<tr><td><span class='code-badge'>" + esc(o.id) + "</span></td><td>" + esc(o.customerName || "-") + "</td><td>" + esc(o.service || "-") + "</td><td><button class='btn btn-green btn-sm' data-res='" + esc(o.id) + "'>استرجاع</button></td></tr>"
+        ).join("") : "<tr><td colspan='4' class='empty-cell'>السلة فارغة.</td></tr>";
+
+        tb.querySelectorAll("[data-res]").forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.getAttribute("data-res");
+            const found = state.deletedOrders.find(o => String(o.id) === String(id));
+            if (!found) return;
+            state.deletedOrders = state.deletedOrders.filter(o => String(o.id) !== String(id));
+            state.orders.unshift(found);
+            writeArr(ORDERS_KEY, state.orders);
+            writeArr(DELETED_KEY, state.deletedOrders);
+            renderAll();
+          };
+        });
+      }
+
+      function renderVisitors() {
+        const tb = document.getElementById("visitorsBody");
+        if (!tb) return;
+        const iso = visitorDatePicker?.value || todayIso();
+        const rows = state.visitorLogs.filter(v => visitorMode === "ALL" || (v.visitedAtDateKey || "") === iso);
+        tb.innerHTML = rows.length ? rows.map(v =>
+          "<tr><td>" + esc(v.visitedAt || "-") + "</td><td>" + esc(v.page || "-") + "</td><td>" + esc(v.device || "-") + "</td><td>" + esc(v.country || "-") + "</td><td>" + esc(v.city || "-") + "</td></tr>"
+        ).join("") : "<tr><td colspan='5' class='empty-cell'>لا توجد زيارات لهذا الفلتر.</td></tr>";
+      }
+
+      function renderLoginsAndUsers() {
+        const lb = document.getElementById("loginLogsBody");
+        const ub = document.getElementById("usersBody");
+        if (lb) lb.innerHTML = state.loginLogs.length ? state.loginLogs.map(l => "<tr><td>" + esc(l.loggedAt || "-") + "</td><td>" + esc(l.name || l.phone || "-") + "</td><td>" + esc(l.device || "-") + "</td></tr>").join("") : "<tr><td colspan='3' class='empty-cell'>لا توجد تسجيلات دخول.</td></tr>";
+        if (ub) ub.innerHTML = state.users.length ? state.users.map(u => "<tr><td>" + esc(u.createdAt || "-") + "</td><td>" + esc(u.name || "-") + "</td><td>" + esc(u.phone || "-") + "</td><td>" + esc(u.address || "-") + "</td></tr>").join("") : "<tr><td colspan='4' class='empty-cell'>لا توجد حسابات.</td></tr>";
+      }
+
+      function renderAll() {
+        renderCards();
+        renderAdminOrders();
+        renderOrders();
+        renderTrash();
+        renderVisitors();
+        renderLoginsAndUsers();
+      }
+
+      async function loadAndRender() {
+        state.orders = readArr(ORDERS_KEY);
+        state.deletedOrders = readArr(DELETED_KEY);
+        state.adminOrders = readArr(ADMIN_ORDERS_KEY);
+        state.users = readArr(USERS_KEY);
+        state.loginLogs = readArr(LOGINS_KEY);
+        state.visitorLogs = readArr(VISITORS_KEY);
+
+        try {
+          const res = await fetch(NPOINT_URL, { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.visitorLogs)) {
+              state.visitorLogs = data.visitorLogs;
+              writeArr(VISITORS_KEY, data.visitorLogs);
+            }
+            if (Array.isArray(data.users) && data.users.length) {
+              state.users = data.users;
+              writeArr(USERS_KEY, data.users);
+            }
+            document.getElementById("syncStatusText").textContent = "متصل بالسحابة — آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+          }
+        } catch (e) {
+          document.getElementById("syncStatusText").textContent = "عرض محلي";
+        }
+        renderAll();
+      }
+
+      document.getElementById("adminOrderForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const item = {
+          id: "ADM-" + String(Date.now()).slice(-6),
+          recipientName: document.getElementById("aoRecipientName").value.trim(),
+          recipientPhone: document.getElementById("aoRecipientPhone").value.trim(),
+          productName: document.getElementById("aoProductName").value.trim(),
+          service: document.getElementById("aoService").value,
+          qty: Number(document.getElementById("aoQty").value || 1),
+          notes: document.getElementById("aoNotes").value.trim(),
+          stage: STAGES[0],
+          createdAt: new Date().toLocaleString("ar-EG")
+        };
+        state.adminOrders.unshift(item);
+        writeArr(ADMIN_ORDERS_KEY, state.adminOrders);
+        e.target.reset();
+        renderAll();
+        showAlert("تم إنشاء الأوردر الخاص.", true);
+      });
+
+      document.getElementById("refreshBtn")?.addEventListener("click", loadAndRender);
+      document.getElementById("todayVisitorsBtn")?.addEventListener("click", () => { visitorMode = "DAY"; renderVisitors(); });
+      document.getElementById("allVisitorsBtn")?.addEventListener("click", () => { visitorMode = "ALL"; renderVisitors(); });
+      visitorDatePicker?.addEventListener("change", () => { visitorMode = "DAY"; renderVisitors(); });
+      searchInput?.addEventListener("input", renderOrders);
+      stageFilter?.addEventListener("change", renderOrders);
+      document.getElementById("emptyTrashBtn")?.addEventListener("click", () => {
+        state.deletedOrders = [];
+        writeArr(DELETED_KEY, []);
+        renderAll();
+      });
+
+      document.querySelectorAll(".stat-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const f = card.getAttribute("data-filter");
+          if (f && stageFilter) { stageFilter.value = f; renderOrders(); }
+          document.getElementById(card.getAttribute("data-jump"))?.scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      setGate(sessionStorage.getItem(SESSION_KEY) === "admin");
+      loadAndRender();
+    })();
+  </script>
+</body>
+</html>
