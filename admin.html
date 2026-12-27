@@ -436,7 +436,7 @@
         src="logo.jpg"
         alt="شعار الخط المضيء"
         class="brand-logo-img"
-        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='لوجو صوره الملف.jpeg';}else{this.style.display='none';document.getElementById('navFallbackKm').style.display='grid';}"
+        data-fallback-target="navFallbackKm"
       />
       <div id="navFallbackKm" class="brand-km" style="display:none;" aria-hidden="true">KM</div>
     </a>
@@ -619,6 +619,22 @@
 
   <script>
     (function () {
+      const LOGO_FALLBACKS = ["logo.jpeg", "logo", "images/logo.jpg", "لوجو صوره الملف.jpeg"];
+      document.querySelectorAll("img[data-fallback-target]").forEach((img) => {
+        img.addEventListener("error", function () {
+          const step = Number(this.dataset.step || "0");
+          if (step < LOGO_FALLBACKS.length) {
+            this.dataset.step = String(step + 1);
+            this.src = LOGO_FALLBACKS[step];
+          } else {
+            this.style.display = "none";
+            const targetId = this.getAttribute("data-fallback-target");
+            const fallbackEl = targetId ? document.getElementById(targetId) : null;
+            if (fallbackEl) fallbackEl.style.display = "grid";
+          }
+        });
+      });
+
       const NPOINT_URL = "https://api.npoint.io/5d384f067a8054856ee7";
       const ADMIN_WHATSAPP = "201044010852";
       const ORDERS_KEY = "alkhatOrders";
@@ -780,6 +796,13 @@
           map.set(item.id, prev ? Object.assign({}, prev, item) : item);
         });
         return Array.from(map.values());
+      }
+
+      function syncOrderHistoryStorage() {
+        const existing = readArr(ORDER_HISTORY_KEY);
+        const ids = new Set(state.orders.map(o => String(o.id)));
+        const filtered = existing.filter(item => item && ids.has(String(item.code || item.id || "")));
+        writeArr(ORDER_HISTORY_KEY, filtered);
       }
 
       function buildAdminWhatsappUrl(o) {
@@ -954,6 +977,7 @@
         writeArr(USERS_KEY, state.users);
         writeArr(LOGINS_KEY, state.loginLogs);
         writeArr(VISITORS_KEY, state.visitorLogs);
+        syncOrderHistoryStorage();
 
         const payload = {
           orders: state.orders.map(o => ({
@@ -1029,7 +1053,7 @@
               "<div class='actions-row'>" +
                 "<button class='btn btn-gold btn-sm' data-ao-save='" + esc(o.id) + "'>حفظ الحالة</button>" +
                 "<button class='btn btn-green btn-sm' data-ao-receipt='" + esc(o.id) + "'>إيصال + واتساب</button>" +
-                "<button class='btn btn-red btn-sm' data-del-ao='" + esc(o.id) + "'>حذف</button>" +
+                "<button class='btn btn-red btn-sm' data-del-ao='" + esc(o.id) + "'>حذف نهائي</button>" +
               "</div>" +
             "</div></td>" +
             "</tr>";
@@ -1079,6 +1103,7 @@
             state.adminOrders = state.adminOrders.filter(o => o.id !== id);
             renderAll();
             await pushCloudState();
+            showAlert("تم حذف الأوردر الخاص نهائيًا.", true);
           };
         });
       }
@@ -1111,7 +1136,7 @@
               "<input type='text' placeholder='حالة مخصصة...' value='" + esc(o.customStage || "") + "' data-custom-input='" + esc(o.id) + "' />" +
               "<div class='actions-row'>" +
                 "<button class='btn btn-gold btn-sm' data-save-custom='" + esc(o.id) + "'>حفظ الحالة</button>" +
-                "<button class='btn btn-red btn-sm' data-trash='" + esc(o.id) + "'>نقل للسلة</button>" +
+                "<button class='btn btn-red btn-sm' data-trash='" + esc(o.id) + "'>حذف</button>" +
               "</div>" +
             "</div></td>" +
             "</tr>";
@@ -1154,7 +1179,7 @@
             state.deletedOrders.unshift(found);
             renderAll();
             await pushCloudState();
-            showAlert("تم نقل الطلب إلى سلة المحذوفات.", true);
+            showAlert("تم نقل الطلب إلى سلة المحذوفات (يمكنك استرجاعه أو حذفه نهائيًا من هناك).", true);
           };
         });
       }
@@ -1163,7 +1188,7 @@
         const tb = document.getElementById("trashBody");
         if (!tb) return;
         tb.innerHTML = state.deletedOrders.length ? state.deletedOrders.map(o =>
-          "<tr><td><span class='code-badge'>" + esc(o.id) + "</span></td><td>" + esc(o.customerName || "-") + "</td><td>" + esc(o.service || "-") + "</td><td><button class='btn btn-green btn-sm' data-res='" + esc(o.id) + "'>استرجاع</button></td></tr>"
+          "<tr><td><span class='code-badge'>" + esc(o.id) + "</span></td><td>" + esc(o.customerName || "-") + "</td><td>" + esc(o.service || "-") + "</td><td><div class='actions-row'><button class='btn btn-green btn-sm' data-res='" + esc(o.id) + "'>استرجاع</button><button class='btn btn-red btn-sm' data-del-trash='" + esc(o.id) + "'>حذف نهائي</button></div></td></tr>"
         ).join("") : "<tr><td colspan='4' class='empty-cell'>السلة فارغة.</td></tr>";
 
         tb.querySelectorAll("[data-res]").forEach(btn => {
@@ -1175,6 +1200,17 @@
             state.orders.unshift(found);
             renderAll();
             await pushCloudState();
+            showAlert("تم استرجاع الطلب " + id + " إلى قائمة الطلبات.", true);
+          };
+        });
+
+        tb.querySelectorAll("[data-del-trash]").forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.getAttribute("data-del-trash");
+            state.deletedOrders = state.deletedOrders.filter(o => String(o.id) !== String(id));
+            renderAll();
+            await pushCloudState();
+            showAlert("تم حذف العنصر من السلة نهائيًا.", true);
           };
         });
       }
@@ -1296,6 +1332,7 @@
         state.deletedOrders = [];
         renderAll();
         await pushCloudState();
+        showAlert("تم إفراغ سلة المحذوفات نهائيًا.", true);
       });
 
       document.querySelectorAll(".stat-card").forEach(card => {
