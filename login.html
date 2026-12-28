@@ -17,7 +17,7 @@
       color-scheme: dark;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
 
     @keyframes fadeSlideUp {
@@ -260,7 +260,6 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       font-size: 14.5px;
-      box-sizing: border-box;
       font-family: inherit;
       background: var(--bg-input);
       color: #ffffff;
@@ -396,7 +395,7 @@
       .navbar nav ul {
         gap: 14px;
       }
-      .navbar nav ul li {
+      .navbar nav ul li a {
         font-size: 14px;
       }
     }
@@ -416,14 +415,14 @@
 
     <a href="index.html" class="brand-mark">
       <div class="brand-texts">
-        <strong>الخط المضئ</strong>
+        <strong>الخط المضيء</strong>
         <span>طباعة وبرايل وتصميم — أونلاين</span>
       </div>
       <img
         src="logo.jpg"
-        alt="شعار الخط المضئ"
+        alt="شعار الخط المضيء"
         class="brand-logo-img"
-        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='لوجو صوره الملف.jpeg';}else{this.style.display='none';document.getElementById('navFallbackKm').style.display='grid';}"
+        onerror="handleLogoFallback(this, 'navFallbackKm')"
       />
       <div id="navFallbackKm" class="brand-km" style="display:none;" aria-hidden="true">KM</div>
     </a>
@@ -435,9 +434,9 @@
         <div class="hero-logo-wrap">
           <img
             src="logo.jpg"
-            alt="شعار الخط المضئ"
+            alt="شعار الخط المضيء"
             class="hero-logo-img"
-            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='لوجو صوره الملف.jpeg';}else{this.style.display='none';document.getElementById('heroFallbackKm').style.display='grid';}"
+            onerror="handleLogoFallback(this, 'heroFallbackKm')"
           />
           <div id="heroFallbackKm" class="hero-logo-km" style="display:none;" aria-hidden="true">KM</div>
         </div>
@@ -518,7 +517,7 @@
   <div class="page-footer-wrap">
     <footer style="text-align: center; padding: 22px 16px; margin-top: 12px; border-top: 1px solid rgba(234, 179, 8, 0.25); background: linear-gradient(180deg, rgba(26, 25, 27, 0.96), rgba(16, 15, 16, 0.99)); border-radius: 18px;">
       <p style="font-size: 13.5px; color: #f4f4f5; margin: 0 0 8px; font-weight: 600;">
-        الخط المضئ | Al-Khat Al-Modee © جميع الحقوق محفوظه
+        الخط المضيء | Al-Khat Al-Modee © جميع الحقوق محفوظه
       </p>
       <p style="font-size: 13.5px; color: #a1a1aa; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
         <span>&lt; Developed By&gt;</span>
@@ -535,6 +534,19 @@
   </div>
 
   <script>
+    window.handleLogoFallback = function (img, fallbackId) {
+      var list = ["logo.jpeg", "images/logo.jpg", "لوجو صوره الملف.jpeg"];
+      var idx = Number(img.dataset.i || 0);
+      if (idx < list.length) {
+        img.dataset.i = String(idx + 1);
+        img.src = list[idx];
+      } else {
+        img.style.display = "none";
+        var fb = document.getElementById(fallbackId);
+        if (fb) fb.style.display = "grid";
+      }
+    };
+
     (function () {
       const card = document.getElementById("authCard");
       if (card) {
@@ -559,12 +571,16 @@
 
       const ADMIN_PAGE_URL = "admin.html";
       const ADMIN_SESSION_KEY = "alkhatAdminLoggedIn";
+      const ADMIN_VERIFIED_SESSION_KEY = "alkhatAdminVerifiedSession";
       const ACTIVE_ACCOUNT_KEY = "alkhatActiveUser";
       const USERS_KEY = "alkhatUsers";
       const LOGIN_LOGS_KEY = "alkhatLoginLogs";
-      const REQUEST_TIMEOUT_MS = 10000;
+      const MAX_LOGIN_LOGS = 200;
+      const REQUEST_TIMEOUT_MS = 4000;
+
+      // وحّد الرابط ده مع admin.html و visitor-tracker.js لـ Bin خاص بالخط المضيء فقط
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
-      const CLOUD_AUTH_URL = "https://script.google.com/macros/s/AKfycbw-InHWZvlaqSJYpY3v1zBk7aZr_prw21OM2DojfNYRs0EHBzASIFFIcpO5hZ0O4BIr0Q/exec";
+      const CLOUD_AUTH_URL = "";
 
       const FIXED_ADMIN_ACCOUNTS = [
         { user: "Alkhat", pass: "AlkhatAlmodee1", role: "أدمن" },
@@ -584,20 +600,25 @@
 
       function getCairoDateKey(dateObj) {
         const d = dateObj || new Date();
-        const parts = new Intl.DateTimeFormat("en-CA", {
-          timeZone: "Africa/Cairo",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit"
-        }).formatToParts(d);
-        const y = parts.find(p => p.type === "year")?.value || "1970";
-        const m = parts.find(p => p.type === "month")?.value || "01";
-        const day = parts.find(p => p.type === "day")?.value || "01";
-        return y + "-" + m + "-" + day;
+        try {
+          const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Africa/Cairo",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+          }).formatToParts(d);
+          const y = parts.find(p => p.type === "year")?.value || "1970";
+          const m = parts.find(p => p.type === "month")?.value || "01";
+          const day = parts.find(p => p.type === "day")?.value || "01";
+          return y + "-" + m + "-" + day;
+        } catch (e) {
+          return d.toISOString().slice(0, 10);
+        }
       }
 
       function normalizePhone(val) {
-        return String(val || "").replace(/\D/g, "").replace(/^20/, "0");
+        const digits = String(val || "").replace(/\D/g, "").replace(/^20/, "0");
+        return digits.length >= 6 ? digits : "";
       }
 
       function normalizeName(val) {
@@ -608,7 +629,7 @@
         const cleanName = normalizeName(identifierRaw);
         const cleanDigits = normalizePhone(identifierRaw);
         const nameMatch = Boolean(cleanName) && normalizeName(userObj.name) === cleanName;
-        const phoneMatch = cleanDigits.length >= 6 && normalizePhone(userObj.phone) === cleanDigits;
+        const phoneMatch = Boolean(cleanDigits) && normalizePhone(userObj.phone) === cleanDigits;
         return nameMatch || phoneMatch;
       }
 
@@ -616,12 +637,8 @@
         const cleanId = normalizeName(identifier);
         const cleanPass = String(password || "").trim();
         if (!cleanId || !cleanPass) return null;
-
         return FIXED_ADMIN_ACCOUNTS.find(function (acc) {
-          return (
-            normalizeName(acc.user) === cleanId &&
-            String(acc.pass || "").trim() === cleanPass
-          );
+          return normalizeName(acc.user) === cleanId && String(acc.pass || "").trim() === cleanPass;
         }) || null;
       }
 
@@ -648,31 +665,48 @@
         saveLocalArray(USERS_KEY, users);
       }
 
+      function getUserKey(u) {
+        const p = normalizePhone(u && u.phone);
+        const n = normalizeName(u && u.name);
+        if (p && n) return p + "|" + n;
+        return p || n || "";
+      }
+
+      function mergeUsers(primaryList, secondaryList) {
+        const map = new Map();
+        [...(primaryList || []), ...(secondaryList || [])].forEach(function (u) {
+          if (!u || typeof u !== "object") return;
+          const key = getUserKey(u);
+          if (!key) return;
+          const prev = map.get(key);
+          map.set(key, prev ? Object.assign({}, prev, u) : u);
+        });
+        return Array.from(map.values());
+      }
+
       async function fetchWithTimeout(url, options, timeoutMs) {
         const controller = new AbortController();
-        const timer = setTimeout(function () {
-          controller.abort();
-        }, timeoutMs || REQUEST_TIMEOUT_MS);
+        const timer = setTimeout(function () { controller.abort(); }, timeoutMs || REQUEST_TIMEOUT_MS);
         try {
-          const mergedOptions = Object.assign({}, options || {}, {
-            signal: controller.signal
-          });
-          return await fetch(url, mergedOptions);
+          return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
         } finally {
           clearTimeout(timer);
         }
       }
 
       async function fetchCloudUsers() {
+        if (!NPOINT_URL) return [];
         try {
           const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
           if (!res.ok) return [];
           const data = await res.json();
-          const cloudUsers = Array.isArray(data.users) ? data.users : [];
+          const cloudUsers = Array.isArray(data && data.users) ? data.users : [];
           if (cloudUsers.length) {
-            saveLocalUsers(cloudUsers);
+            const merged = mergeUsers(getLocalUsers(), cloudUsers);
+            saveLocalUsers(merged);
+            return merged;
           }
-          return cloudUsers;
+          return [];
         } catch (e) {
           return [];
         }
@@ -681,19 +715,53 @@
       async function syncAuthStateInBackground(users, loginLogs) {
         saveLocalUsers(users);
         saveLocalArray(LOGIN_LOGS_KEY, loginLogs);
-        try {
-          await fetchWithTimeout(CLOUD_AUTH_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "syncAuth",
-              users: users,
-              loginLogs: loginLogs,
-              updatedTimestamp: Date.now()
-            })
-          }, REQUEST_TIMEOUT_MS);
-        } catch (e) {}
+
+        const tasks = [];
+        if (NPOINT_URL) {
+          tasks.push((async function () {
+            try {
+              const currentRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+              const base = currentRes.ok ? await currentRes.json() : {};
+              const safeBase = base && typeof base === "object" ? base : {};
+              const payload = Object.assign({}, safeBase, {
+                users: users,
+                loginLogs: loginLogs,
+                logins: loginLogs,
+                updatedAt: new Date().toISOString()
+              });
+              await fetchWithTimeout(NPOINT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              }, REQUEST_TIMEOUT_MS);
+            } catch (e) {}
+          })());
+        }
+
+        if (CLOUD_AUTH_URL) {
+          tasks.push((async function () {
+            try {
+              await fetchWithTimeout(CLOUD_AUTH_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                  action: "syncAuth",
+                  users: users,
+                  loginLogs: loginLogs,
+                  updatedTimestamp: Date.now()
+                })
+              }, REQUEST_TIMEOUT_MS);
+            } catch (e) {}
+          })());
+        }
+
+        if (tasks.length) {
+          await Promise.race([
+            Promise.allSettled(tasks),
+            new Promise(function (resolve) { setTimeout(resolve, REQUEST_TIMEOUT_MS); })
+          ]);
+        }
       }
 
       function recordLoginEvent(user, logType) {
@@ -708,8 +776,9 @@
           loggedAt: now.toLocaleString("ar-EG"),
           loggedAtDateKey: getCairoDateKey(now)
         });
-        saveLocalArray(LOGIN_LOGS_KEY, logs);
-        return logs;
+        const trimmed = logs.slice(0, MAX_LOGIN_LOGS);
+        saveLocalArray(LOGIN_LOGS_KEY, trimmed);
+        return trimmed;
       }
 
       function getNextTarget(isAdmin) {
@@ -717,9 +786,7 @@
         try {
           const params = new URLSearchParams(window.location.search);
           const nextPage = params.get("next");
-          if (nextPage && /^[a-zA-Z0-9._-]+$/.test(nextPage)) {
-            return nextPage;
-          }
+          if (nextPage && /^[a-zA-Z0-9._-]+$/.test(nextPage)) return nextPage;
           const savedRedirect = localStorage.getItem("redirectAfterLogin");
           if (savedRedirect && /^[a-zA-Z0-9._-]+$/.test(savedRedirect)) {
             localStorage.removeItem("redirectAfterLogin");
@@ -742,6 +809,7 @@
           localStorage.setItem("currentUser", JSON.stringify(safeUser));
           if (isAdmin) {
             localStorage.setItem(ADMIN_SESSION_KEY, "true");
+            sessionStorage.setItem(ADMIN_VERIFIED_SESSION_KEY, safeUser.name);
             sessionStorage.setItem("alkhatAdminAuth", JSON.stringify({
               loggedIn: true,
               name: safeUser.name,
@@ -750,6 +818,7 @@
             }));
           } else {
             localStorage.removeItem(ADMIN_SESSION_KEY);
+            sessionStorage.removeItem(ADMIN_VERIFIED_SESSION_KEY);
             sessionStorage.removeItem("alkhatAdminAuth");
           }
         } catch (e) {}
@@ -845,9 +914,10 @@
           return;
         }
 
-        const localUsers = getLocalUsers().slice();
+        const cloudUsers = await fetchCloudUsers();
+        const allUsers = mergeUsers(getLocalUsers(), cloudUsers);
         const normNewPhone = normalizePhone(phoneVal);
-        if (localUsers.some(u => normalizePhone(u.phone) === normNewPhone)) {
+        if (normNewPhone && allUsers.some(u => normalizePhone(u.phone) === normNewPhone)) {
           registerError.textContent = "رقم التليفون ده مسجل بحساب بالفعل؛ استخدم تبويب تسجيل الدخول.";
           registerError.style.display = "block";
           return;
@@ -865,8 +935,8 @@
           createdAt: new Date().toLocaleString("ar-EG")
         };
 
-        localUsers.unshift(newUser);
-        saveLocalUsers(localUsers);
+        const updatedUsers = mergeUsers([newUser], allUsers);
+        saveLocalUsers(updatedUsers);
         await setActiveAndRedirect(newUser, false, "إنشاء حساب ودخول");
       });
     })();
