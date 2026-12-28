@@ -169,7 +169,7 @@
 
     .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    .date-picker-input {
+    .date-picker-input, .select-filter-input {
       padding: 7px 10px;
       border: 1px solid var(--line);
       border-radius: 9px;
@@ -579,6 +579,17 @@
       <div class="section-top">
         <h2>زوار الموقع</h2>
         <div class="actions-row">
+          <select id="visitorPageFilter" class="select-filter-input">
+            <option value="ALL">كل الصفحات (بما فيها الأدمن)</option>
+            <option value="NO_ADMIN">كل الصفحات (بدون الأدمن)</option>
+            <option value="admin.html">الأدمن فقط (admin.html)</option>
+            <option value="index.html">الرئيسية (index.html)</option>
+            <option value="services.html">الخدمات (services.html)</option>
+            <option value="order.html">الطلبات (order.html)</option>
+            <option value="about.html">إحنا مين؟ (about.html)</option>
+            <option value="login.html">تسجيل الدخول (login.html)</option>
+            <option value="links.html">روابط السوشيال (links.html)</option>
+          </select>
           <input type="date" id="visitorDatePicker" class="date-picker-input" />
           <button type="button" class="btn btn-gold btn-sm" id="todayVisitorsBtn">اليوم</button>
           <button type="button" class="btn btn-gray btn-sm" id="allVisitorsBtn">كل الأيام</button>
@@ -593,7 +604,15 @@
     </section>
 
     <section class="table-section" id="loginLogsSection">
-      <div class="section-top"><h2>سجل تسجيلات الدخول</h2></div>
+      <div class="section-top">
+        <h2>سجل تسجيلات الدخول</h2>
+        <div class="actions-row">
+          <button type="button" class="btn btn-gold btn-sm" id="todayLoginsBtn">اليوم فقط</button>
+          <button type="button" class="btn btn-gray btn-sm" id="allLoginsBtn">كل الأيام</button>
+          <input type="date" id="loginDatePicker" class="date-picker-input" />
+          <button type="button" class="btn btn-gray btn-sm" id="clearLoginDateBtn">إلغاء اليوم</button>
+        </div>
+      </div>
       <div class="table-scroll">
         <table>
           <thead><tr><th>الوقت</th><th>المستخدم</th><th>الجهاز</th></tr></thead>
@@ -630,6 +649,7 @@
 
   <script>
     (function () {
+      // استبدل الرابط ده بـ Bin جديد في NPoint خاص بالخط المضيء فقط لإيقاف ظهور حسابات كرييتف
       const NPOINT_URL = "https://api.npoint.io/5d384f067a8054856ee7";
       const ADMIN_WHATSAPP = "201044010852";
       const ORDERS_KEY = "alkhatOrders";
@@ -649,6 +669,9 @@
       ];
 
       let visitorMode = "DAY";
+      let loginFilterMode = "ALL"; // ALL | TODAY | DATE
+      let loginCustomDate = "";
+      let cachedDeviceLabel = "";
       let lastReceiptOrder = null;
       let state = { orders: [], deletedOrders: [], adminOrders: [], users: [], loginLogs: [], visitorLogs: [] };
 
@@ -660,6 +683,8 @@
       const gateEyeClosed = document.getElementById("gateEyeClosed");
       const gateError = document.getElementById("gateError");
       const visitorDatePicker = document.getElementById("visitorDatePicker");
+      const visitorPageFilter = document.getElementById("visitorPageFilter");
+      const loginDatePicker = document.getElementById("loginDatePicker");
       const searchInput = document.getElementById("searchInput");
       const stageFilter = document.getElementById("stageFilter");
       const alertBox = document.getElementById("alertBox");
@@ -673,11 +698,66 @@
       function todayIso() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date()); }
       if (visitorDatePicker && !visitorDatePicker.value) visitorDatePicker.value = todayIso();
 
-      function detectDevice() {
+      function normalizeDigits(str) {
+        return String(str || "")
+          .replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)])
+          .replace(/[۰-۹]/g, d => "0123456789"["۰۱۲۳۴۵۶٧٨٩".indexOf(d)]);
+      }
+
+      function extractDateKey(raw) {
+        const norm = normalizeDigits(raw);
+        const m = norm.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (m) {
+          return m[1] + "-" + String(m[2]).padStart(2, "0") + "-" + String(m[3]).padStart(2, "0");
+        }
+        return "";
+      }
+
+      function detectDeviceSync() {
+        if (cachedDeviceLabel) return cachedDeviceLabel;
         const ua = navigator.userAgent || "";
-        if (/tablet|ipad/i.test(ua)) return "تابلت";
-        if (/mobile|android|iphone/i.test(ua)) return "موبايل";
-        return "كمبيوتر";
+        const isTablet = /tablet|ipad/i.test(ua);
+        const isMobile = /mobile|android|iphone|ipod/i.test(ua);
+        const type = isTablet ? "تابلت" : isMobile ? "موبايل" : "كمبيوتر";
+
+        let os = "";
+        if (/windows nt 10/i.test(ua)) os = "Windows 10/11";
+        else if (/windows/i.test(ua)) os = "Windows";
+        else if (/android/i.test(ua)) os = "Android";
+        else if (/iphone|ipad|ipod/i.test(ua)) os = "iOS";
+        else if (/mac os x/i.test(ua)) os = "macOS";
+        else if (/linux/i.test(ua)) os = "Linux";
+
+        let model = "";
+        const androidBuild = ua.match(/Android[^;)]*;\s*([^;)]+)\s+Build/i);
+        if (androidBuild && androidBuild[1]) model = androidBuild[1].trim();
+        if (!model && /iphone/i.test(ua)) model = "iPhone";
+        if (!model && /ipad/i.test(ua)) model = "iPad";
+
+        const parts = [type];
+        if (model) parts.push(model);
+        if (os) parts.push("(" + os + ")");
+        return parts.join(" — ").replace(" — (", " (");
+      }
+
+      async function resolveDeviceModel() {
+        let label = detectDeviceSync();
+        if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+          try {
+            const high = await navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"]);
+            const ua = navigator.userAgent || "";
+            const isTablet = /tablet|ipad/i.test(ua);
+            const isMobile = /mobile|android|iphone|ipod/i.test(ua);
+            const type = isTablet ? "تابلت" : isMobile ? "موبايل" : "كمبيوتر";
+            const model = (high && high.model) ? String(high.model).trim() : "";
+            const platform = (high && high.platform) ? String(high.platform).trim() : "";
+            if (model || platform) {
+              label = model ? `${type} — ${model}${platform ? " (" + platform + ")" : ""}` : `${type} (${platform})`;
+            }
+          } catch (_) {}
+        }
+        cachedDeviceLabel = label;
+        return label;
       }
 
       function detectGeo() {
@@ -687,10 +767,11 @@
       }
 
       function normalizeVisitor(v) {
-        const dateKey = v.visitedAtDateKey || v.dateKey || todayIso();
+        const rawTime = v.visitedAt || v.time || new Date().toLocaleString("ar-EG");
+        const dateKey = v.visitedAtDateKey || v.dateKey || extractDateKey(rawTime) || todayIso();
         return {
-          id: v.id || (dateKey + "_" + (v.visitedAt || v.time || "")),
-          visitedAt: v.visitedAt || v.time || new Date().toLocaleString("ar-EG"),
+          id: v.id || (dateKey + "_" + rawTime),
+          visitedAt: rawTime,
           visitedAtDateKey: dateKey,
           page: v.page || "admin.html",
           device: v.device || "غير محدد",
@@ -700,9 +781,12 @@
       }
 
       function normalizeLogin(l) {
+        const rawTime = l.loggedAt || l.time || new Date().toLocaleString("ar-EG");
+        const dateKey = l.loggedAtDateKey || l.dateKey || extractDateKey(rawTime) || todayIso();
         return {
-          id: l.id || ((l.loggedAt || l.time || "") + "_" + (l.name || l.phone || "admin")),
-          loggedAt: l.loggedAt || l.time || new Date().toLocaleString("ar-EG"),
+          id: l.id || (rawTime + "_" + (l.name || l.phone || "admin")),
+          loggedAt: rawTime,
+          loggedAtDateKey: dateKey,
           name: l.name || l.user || "admin",
           phone: l.phone || "",
           device: l.device || "غير محدد"
@@ -720,18 +804,19 @@
         return Array.from(map.values());
       }
 
-      function recordAdminVisitLocal() {
+      async function recordAdminVisitLocal() {
         const now = Date.now();
         const prev = Number(sessionStorage.getItem(VISIT_DEDUP_KEY) || "0");
         if (now - prev < 15000) return false;
         sessionStorage.setItem(VISIT_DEDUP_KEY, String(now));
         const geo = detectGeo();
+        const device = await resolveDeviceModel();
         const visit = normalizeVisitor({
           id: "v_" + now + "_" + Math.random().toString(36).slice(2, 6),
           visitedAt: new Date().toLocaleString("ar-EG"),
           visitedAtDateKey: todayIso(),
           page: "admin.html",
-          device: detectDevice(),
+          device,
           country: geo.country,
           city: geo.city
         });
@@ -740,12 +825,14 @@
         return true;
       }
 
-      function recordAdminLoginLocal(username) {
+      async function recordAdminLoginLocal(username) {
+        const device = await resolveDeviceModel();
         const login = normalizeLogin({
           id: "l_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
           loggedAt: new Date().toLocaleString("ar-EG"),
+          loggedAtDateKey: todayIso(),
           name: username || "admin",
-          device: detectDevice()
+          device
         });
         state.loginLogs = mergeByKey([login], state.loginLogs, normalizeLogin);
         writeArr(LOGINS_KEY, state.loginLogs);
@@ -963,7 +1050,7 @@
 
         if (matched) {
           setGate(true, matched.role);
-          recordAdminLoginLocal(matched.user);
+          await recordAdminLoginLocal(matched.user);
           renderAll();
           await pushCloudState();
           await loadAndRender();
@@ -1223,7 +1310,15 @@
         const tb = document.getElementById("visitorsBody");
         if (!tb) return;
         const iso = visitorDatePicker?.value || todayIso();
-        const rows = state.visitorLogs.filter(v => visitorMode === "ALL" || (v.visitedAtDateKey || "") === iso);
+        const pageChoice = visitorPageFilter?.value || "ALL";
+        const rows = state.visitorLogs.filter(v => {
+          const dateOk = visitorMode === "ALL" || (v.visitedAtDateKey || "") === iso;
+          if (!dateOk) return false;
+          const page = String(v.page || "").toLowerCase();
+          if (pageChoice === "ALL") return true;
+          if (pageChoice === "NO_ADMIN") return !page.includes("admin");
+          return page.includes(pageChoice.toLowerCase());
+        });
         tb.innerHTML = rows.length ? rows.map(v =>
           "<tr><td>" + esc(v.visitedAt || "-") + "</td><td>" + esc(v.page || "-") + "</td><td>" + esc(v.device || "-") + "</td><td>" + esc(v.country || "-") + "</td><td>" + esc(v.city || "-") + "</td></tr>"
         ).join("") : "<tr><td colspan='5' class='empty-cell'>لا توجد زيارات لهذا الفلتر.</td></tr>";
@@ -1232,7 +1327,18 @@
       function renderLoginsAndUsers() {
         const lb = document.getElementById("loginLogsBody");
         const ub = document.getElementById("usersBody");
-        if (lb) lb.innerHTML = state.loginLogs.length ? state.loginLogs.map(l => "<tr><td>" + esc(l.loggedAt || "-") + "</td><td>" + esc(l.name || l.phone || "-") + "</td><td>" + esc(l.device || "-") + "</td></tr>").join("") : "<tr><td colspan='3' class='empty-cell'>لا توجد تسجيلات دخول.</td></tr>";
+        if (lb) {
+          const today = todayIso();
+          const filteredLogins = state.loginLogs.filter(l => {
+            const key = l.loggedAtDateKey || extractDateKey(l.loggedAt) || "";
+            if (loginFilterMode === "TODAY") return key === today;
+            if (loginFilterMode === "DATE" && loginCustomDate) return key === loginCustomDate;
+            return true;
+          });
+          lb.innerHTML = filteredLogins.length
+            ? filteredLogins.map(l => "<tr><td>" + esc(l.loggedAt || "-") + "</td><td>" + esc(l.name || l.phone || "-") + "</td><td>" + esc(l.device || "-") + "</td></tr>").join("")
+            : "<tr><td colspan='3' class='empty-cell'>لا توجد تسجيلات دخول لهذا الفلتر.</td></tr>";
+        }
         if (ub) ub.innerHTML = state.users.length ? state.users.map(u => "<tr><td>" + esc(u.createdAt || "-") + "</td><td>" + esc(u.name || "-") + "</td><td>" + esc(u.phone || "-") + "</td><td>" + esc(u.address || "-") + "</td></tr>").join("") : "<tr><td colspan='4' class='empty-cell'>لا توجد حسابات.</td></tr>";
       }
 
@@ -1246,6 +1352,7 @@
       }
 
       async function loadAndRender() {
+        await resolveDeviceModel();
         const localHistory = readArr(ORDER_HISTORY_KEY);
         state.orders = mergeById(readArr(ORDERS_KEY), localHistory);
         state.deletedOrders = readArr(DELETED_KEY);
@@ -1254,7 +1361,7 @@
         state.loginLogs = readArr(LOGINS_KEY).map(normalizeLogin);
         state.visitorLogs = readArr(VISITORS_KEY).map(normalizeVisitor);
 
-        const isNewVisit = recordAdminVisitLocal();
+        const isNewVisit = await recordAdminVisitLocal();
 
         try {
           const res = await fetch(NPOINT_URL, { cache: "no-store" });
@@ -1330,6 +1437,34 @@
       document.getElementById("todayVisitorsBtn")?.addEventListener("click", () => { visitorMode = "DAY"; renderVisitors(); });
       document.getElementById("allVisitorsBtn")?.addEventListener("click", () => { visitorMode = "ALL"; renderVisitors(); });
       visitorDatePicker?.addEventListener("change", () => { visitorMode = "DAY"; renderVisitors(); });
+      visitorPageFilter?.addEventListener("change", renderVisitors);
+
+      document.getElementById("todayLoginsBtn")?.addEventListener("click", () => {
+        loginFilterMode = "TODAY";
+        loginCustomDate = "";
+        if (loginDatePicker) loginDatePicker.value = "";
+        renderLoginsAndUsers();
+      });
+      document.getElementById("allLoginsBtn")?.addEventListener("click", () => {
+        loginFilterMode = "ALL";
+        loginCustomDate = "";
+        if (loginDatePicker) loginDatePicker.value = "";
+        renderLoginsAndUsers();
+      });
+      loginDatePicker?.addEventListener("change", (e) => {
+        const val = e.target.value;
+        if (!val) return;
+        loginFilterMode = "DATE";
+        loginCustomDate = val;
+        renderLoginsAndUsers();
+      });
+      document.getElementById("clearLoginDateBtn")?.addEventListener("click", () => {
+        if (loginDatePicker) loginDatePicker.value = "";
+        loginFilterMode = "ALL";
+        loginCustomDate = "";
+        renderLoginsAndUsers();
+      });
+
       searchInput?.addEventListener("input", renderOrders);
       stageFilter?.addEventListener("change", renderOrders);
       document.getElementById("emptyTrashBtn")?.addEventListener("click", async () => {
