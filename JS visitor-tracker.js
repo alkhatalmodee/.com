@@ -2,7 +2,6 @@
   "use strict";
 
   const CONFIG = {
-    // استبدل هذا الرابط بـ Bin جديد في NPoint خاص بالخط المضيء فقط لفصل البيانات عن كرييتف آرت
     npointUrl: "https://api.npoint.io/5d384f067a8054856ee7",
     cloudTrackerUrl: "",
     storageKey: "alkhatVisitorLogs",
@@ -12,8 +11,6 @@
     syncTimeoutMs: 6000,
     brand: "Al-Khat Al-Modee"
   };
-
-  let cachedDeviceLabel = "";
 
   function getCairoDateKey(dateObj) {
     const d = dateObj || new Date();
@@ -42,66 +39,30 @@
     }
   }
 
-  function detectDeviceFallback() {
+  function detectDeviceLabel() {
     const ua = String(navigator.userAgent || "");
     const platform = String(navigator.platform || "");
-    const isTablet = /iPad|Tablet/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-    const isMobile = !isTablet && /Android|iPhone|iPod|Opera Mini|IEMobile|BlackBerry|Mobile/i.test(ua);
-    const type = isTablet ? "تابلت" : isMobile ? "موبايل" : "كمبيوتر";
+    const isMobile = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|BlackBerry/i.test(ua);
 
-    let os = "";
-    if (/iPhone/i.test(ua)) os = "iOS";
-    else if (/iPad/i.test(ua)) os = "iPadOS";
-    else if (/Android/i.test(ua)) {
-      const m = ua.match(/Android\s+([\d.]+)/i);
-      os = m ? "Android " + m[1] : "Android";
-    } else if (/Windows NT 10/i.test(ua)) os = "Windows 10/11";
-    else if (/Windows|Win/i.test(ua) || /Win/i.test(platform)) os = "Windows";
-    else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
-    else if (/CrOS/i.test(ua)) os = "ChromeOS";
-    else if (/Linux/i.test(ua)) os = "Linux";
-
-    let model = "";
-    const androidBuild = ua.match(/Android[^;)]*;\s*([^;)]+)\s+Build/i);
-    if (androidBuild && androidBuild[1]) model = androidBuild[1].trim();
-    if (!model && /iPhone/i.test(ua)) model = "iPhone";
-    if (!model && /iPad/i.test(ua)) model = "iPad";
-
-    const parts = [type];
-    if (model) parts.push(model);
-    if (os) parts.push("(" + os + ")");
-    return parts.join(" — ").replace(" — (", " (");
-  }
-
-  async function detectDeviceLabel() {
-    if (cachedDeviceLabel) return cachedDeviceLabel;
-    let label = detectDeviceFallback();
-
-    if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
-      try {
-        const high = await navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"]);
-        const ua = String(navigator.userAgent || "");
-        const isTablet = /iPad|Tablet/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-        const isMobile = !isTablet && /Android|iPhone|iPod|Mobile/i.test(ua);
-        const type = isTablet ? "تابلت" : isMobile ? "موبايل" : "كمبيوتر";
-        const model = high && high.model ? String(high.model).trim() : "";
-        const platform = high && high.platform ? String(high.platform).trim() : "";
-        if (model || platform) {
-          label = model
-            ? type + " — " + model + (platform ? " (" + platform + ")" : "")
-            : type + " (" + platform + ")";
-        }
-      } catch (e) {}
+    if (/iPhone/i.test(ua)) return "iPhone";
+    if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "iPad";
+    if (/Android/i.test(ua)) {
+      const match = ua.match(/Android\s+([\d.]+)/i);
+      return match ? "Android " + match[1] : "Android";
     }
-
-    cachedDeviceLabel = label;
-    return label;
+    if (/Windows Phone|IEMobile/i.test(ua)) return "Windows Mobile";
+    if (/Windows/i.test(ua) || /Win/i.test(platform)) return "Windows";
+    if (/Mac OS X|Macintosh/i.test(ua)) return "Mac";
+    if (/CrOS/i.test(ua)) return "ChromeOS";
+    if (/Linux/i.test(ua)) return "Linux";
+    return isMobile ? "موبايل" : "كمبيوتر / لابتوب";
   }
 
   function getCurrentPageLabel() {
-    const file = String(window.location.pathname || "").split("/").pop() || "index.html";
     const title = String(document.title || "").trim();
-    return title ? file + " (" + title + ")" : file;
+    if (title) return title;
+    const file = String(window.location.pathname || "").split("/").pop();
+    return file || "index.html";
   }
 
   function safeParseArray(raw) {
@@ -211,7 +172,6 @@
 
       const payload = Object.assign({}, base, {
         visitorLogs: mergedLogs,
-        visitors: mergedLogs,
         updatedAt: new Date().toISOString()
       });
 
@@ -270,16 +230,13 @@
       return null;
     }
 
-    const geoAndDevice = await Promise.all([fetchGeoInfo(), detectDeviceLabel()]);
-    const geo = geoAndDevice[0];
-    const device = geoAndDevice[1];
-
+    const geo = await fetchGeoInfo();
     const entry = {
       id: "VIS-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
       brand: CONFIG.brand,
       country: geo.country,
       city: geo.city,
-      device: device,
+      device: detectDeviceLabel(),
       page: getCurrentPageLabel(),
       path: window.location.pathname || "/",
       referrer: document.referrer || "مباشر",
