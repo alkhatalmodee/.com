@@ -2,7 +2,7 @@
   "use strict";
 
   const CONFIG = {
-    npointUrl: "https://api.npoint.io/5d384f067a8054856ee7",
+    npointUrl: "https://api.npoint.io/0fa6ad54f46296ccd265",
     cloudTrackerUrl: "",
     storageKey: "alkhatVisitorLogs",
     sessionPrefix: "alkhatVisited:",
@@ -89,15 +89,20 @@
     } catch (e) {}
   }
 
-  function fetchJsonWithTimeout(url, timeoutMs) {
+  async function fetchWithTimeout(url, options, timeoutMs) {
     const controller = new AbortController();
     const timer = setTimeout(function () { controller.abort(); }, timeoutMs);
-    return fetch(url, { cache: "no-store", signal: controller.signal })
-      .then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
-      .finally(function () { clearTimeout(timer); });
+    try {
+      return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function fetchJsonWithTimeout(url, timeoutMs) {
+    const res = await fetchWithTimeout(url, { cache: "no-store" }, timeoutMs);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
   }
 
   async function fetchGeoInfo() {
@@ -155,14 +160,8 @@
   async function syncToNpoint(entry) {
     if (!CONFIG.npointUrl) return;
 
-    const controller = new AbortController();
-    const timer = setTimeout(function () { controller.abort(); }, CONFIG.syncTimeoutMs);
-
     try {
-      const currentRes = await fetch(CONFIG.npointUrl, {
-        cache: "no-store",
-        signal: controller.signal
-      });
+      const currentRes = await fetchWithTimeout(CONFIG.npointUrl, { cache: "no-store" }, CONFIG.syncTimeoutMs);
       if (!currentRes.ok) return;
 
       const currentData = await currentRes.json();
@@ -175,38 +174,29 @@
         updatedAt: new Date().toISOString()
       });
 
-      await fetch(CONFIG.npointUrl, {
+      await fetchWithTimeout(CONFIG.npointUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: controller.signal
-      });
+        body: JSON.stringify(payload)
+      }, CONFIG.syncTimeoutMs);
     } catch (e) {
       // تجاهل أخطاء الشبكة حتى لا تتأثر تجربة المستخدم
-    } finally {
-      clearTimeout(timer);
     }
   }
 
   async function syncToCloudScript(entry) {
     if (!CONFIG.cloudTrackerUrl) return;
-    const controller = new AbortController();
-    const timer = setTimeout(function () { controller.abort(); }, CONFIG.syncTimeoutMs);
     try {
-      await fetch(CONFIG.cloudTrackerUrl, {
+      await fetchWithTimeout(CONFIG.cloudTrackerUrl, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "trackVisitor",
           visitor: entry
-        }),
-        signal: controller.signal
-      });
+        })
+      }, CONFIG.syncTimeoutMs);
     } catch (e) {}
-    finally {
-      clearTimeout(timer);
-    }
   }
 
   function hasVisitedInSession(dateKey) {
@@ -247,7 +237,7 @@
     const updatedLocal = mergeVisitorLogs([entry], getLocalLogs());
     saveLocalLogs(updatedLocal);
 
-    await Promise.all([
+    await Promise.allSettled([
       syncToNpoint(entry),
       syncToCloudScript(entry)
     ]);

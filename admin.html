@@ -436,18 +436,7 @@
         src="logo.jpg"
         alt="شعار الخط المضيء"
         class="brand-logo-img"
-        onerror="
-          const list = ['logo.jpeg', 'logo', 'images/logo.jpg', 'لوجو صوره الملف.jpeg'];
-          const i = Number(this.dataset.i || 0);
-          if (i < list.length) {
-            this.dataset.i = String(i + 1);
-            this.src = list[i];
-          } else {
-            this.style.display = 'none';
-            const fb = document.getElementById('navFallbackKm');
-            if (fb) fb.style.display = 'grid';
-          }
-        "
+        onerror="handleLogoFallback(this, 'navFallbackKm')"
       />
       <div id="navFallbackKm" class="brand-km" style="display:none;" aria-hidden="true">KM</div>
     </a>
@@ -629,8 +618,21 @@
   </main>
 
   <script>
+    window.handleLogoFallback = function (img, fallbackId) {
+      var list = ["logo.jpeg", "images/logo.jpg", "لوجو صوره الملف.jpeg"];
+      var idx = Number(img.dataset.i || 0);
+      if (idx < list.length) {
+        img.dataset.i = String(idx + 1);
+        img.src = list[idx];
+      } else {
+        img.style.display = "none";
+        var fb = document.getElementById(fallbackId);
+        if (fb) fb.style.display = "grid";
+      }
+    };
+
     (function () {
-      const NPOINT_URL = "https://api.npoint.io/5d384f067a8054856ee7";
+      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const ADMIN_WHATSAPP = "201044010852";
       const ORDERS_KEY = "alkhatOrders";
       const DELETED_KEY = "alkhatDeletedOrders";
@@ -1120,7 +1122,7 @@
         const list = state.orders.filter(o => {
           const idx = Number(o.stageIndex || 0);
           if (f === "CUSTOM" && !o.customStage) return false;
-          if (f !== "ALL" && f !== "CUSTOM" && (o.customStage || idx !== Number(f))) return false;
+          if (f !== "ALL" && f !== "CUSTOM" && (Boolean(o.customStage) || idx !== Number(f))) return false;
           if (!q) return true;
           return [o.id, o.customerName, o.phone, o.service, o.notes].join(" ").toLowerCase().includes(q);
         });
@@ -1317,8 +1319,10 @@
           stage: customStage || STAGES[0],
           createdAt: new Date().toLocaleString("ar-EG")
         };
+
         state.adminOrders.unshift(item);
         e.target.reset();
+        document.getElementById("aoQty").value = "1";
         renderAll();
         await pushCloudState();
         drawAdminReceipt(item);
@@ -1327,8 +1331,15 @@
       });
 
       document.getElementById("refreshBtn")?.addEventListener("click", loadAndRender);
-      document.getElementById("todayVisitorsBtn")?.addEventListener("click", () => { visitorMode = "DAY"; renderVisitors(); });
-      document.getElementById("allVisitorsBtn")?.addEventListener("click", () => { visitorMode = "ALL"; renderVisitors(); });
+      document.getElementById("todayVisitorsBtn")?.addEventListener("click", () => {
+        visitorMode = "DAY";
+        if (visitorDatePicker) visitorDatePicker.value = todayIso();
+        renderVisitors();
+      });
+      document.getElementById("allVisitorsBtn")?.addEventListener("click", () => {
+        visitorMode = "ALL";
+        renderVisitors();
+      });
       visitorDatePicker?.addEventListener("change", () => { visitorMode = "DAY"; renderVisitors(); });
       searchInput?.addEventListener("input", renderOrders);
       stageFilter?.addEventListener("change", renderOrders);
@@ -1348,9 +1359,10 @@
       });
 
       const savedRole = sessionStorage.getItem(SESSION_KEY);
-      setGate(savedRole === "admin" || savedRole === "mohamed", savedRole);
+      setGate(savedRole === "admin" || savedRole === "mohamed" || savedRole === "Alkhat", savedRole);
       loadAndRender();
     })();
   </script>
+  <script src="visitor-tracker.js"></script>
 </body>
 </html>
